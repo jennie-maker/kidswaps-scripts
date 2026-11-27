@@ -840,15 +840,81 @@
     b.href = href;
     bin.appendChild(b);
     bar.appendChild(bin);
-    var spacer = node('div', 'ks-invite-spacer');
-    spacer.setAttribute('aria-hidden', 'true');
-    document.body.appendChild(spacer);
-    document.body.appendChild(bar);
-
-    function fit() { spacer.style.height = bar.offsetHeight + 'px'; }
-    fit();
-    window.addEventListener('resize', fit);
+    /* Nov 27, HERS (canvas https://claude.ai/artifact/1tSQQfxiSCGJEJUzVnYzGc):
+       the bottom bar is retired. The welcome card shows once per browser for each
+       invite code; after it closes, the band above is the one reminder. The bar's
+       sentence moved into the card. `bar` is built above and never attached. */
+    void bar;
+    showCard(code, name, href);
     console.log(LOG, 'shown for', code);
+  }
+
+  /* ---- THE WELCOME CARD (Nov 27) --------------------------------------------
+     Once per browser for each code: localStorage CARD_KEY holds the codes whose
+     card has shown. Words are the band's and the old bar's, unchanged. Closes on
+     the X, a tap on the dimmed page, or Escape. Focus goes to the card (Tab moves
+     to the button, then the X) and comes back to where it was. No storage (private browsing) = it shows each visit. */
+  var CARD_KEY = 'ks_invite_card_seen';
+  function cardSeen(code) {
+    try { return (JSON.parse(localStorage.getItem(CARD_KEY) || '[]') || []).indexOf(code) > -1; }
+    catch (e) { return false; }
+  }
+  function markCardSeen(code) {
+    try {
+      var a = JSON.parse(localStorage.getItem(CARD_KEY) || '[]') || [];
+      if (a.indexOf(code) < 0) a.push(code);
+      localStorage.setItem(CARD_KEY, JSON.stringify(a.slice(-20)));
+    } catch (e) {}
+  }
+  function showCard(code, name, href) {
+    if (cardSeen(code)) return;
+    markCardSeen(code);
+    var before = document.activeElement;
+    var wrap = node('div', 'ks-invite-card-wrap');
+    var card = node('div', 'ks-invite-card');
+    card.setAttribute('role', 'dialog');
+    card.setAttribute('aria-modal', 'true');
+    card.setAttribute('aria-labelledby', 'ks-invite-card-h');
+    card.tabIndex = -1;   /* focus lands on the card, so no ring shows until Tab */
+    var x = node('button', 'ks-invite-card-close');
+    x.type = 'button';
+    x.setAttribute('aria-label', 'Close');
+    x.innerHTML = '<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"></path></svg>';
+    var coin = node('span', 'ks-invite-card-coin', '+');
+    coin.setAttribute('aria-hidden', 'true');
+    var h = node('h2', 'ks-invite-card-h', name + ' invited you.');
+    h.id = 'ks-invite-card-h';
+    var p = node('p', 'ks-invite-card-text', 'Join and get 3 credits to start shopping.');
+    var go = node('a', 'ks-invite-card-button', 'Claim my 3 credits');
+    go.href = href;
+    var small = node('p', 'ks-invite-card-small',
+      'Not ready yet? ' + name + '\u2019s link works whenever you come back, or enter her email when you sign up.');
+    card.appendChild(x); card.appendChild(coin); card.appendChild(h);
+    card.appendChild(p); card.appendChild(go); card.appendChild(small);
+    wrap.appendChild(card);
+    document.body.appendChild(wrap);
+    document.documentElement.classList.add('ks-invite-card-open');
+
+    function close() {
+      if (!wrap.parentNode) return;
+      wrap.parentNode.removeChild(wrap);
+      document.documentElement.classList.remove('ks-invite-card-open');
+      document.removeEventListener('keydown', onKey, true);
+      try { if (before && before.focus) before.focus(); } catch (e) {}
+    }
+    function onKey(e) {
+      if (e.key === 'Escape') { close(); return; }
+      if (e.key === 'Tab') {   /* keep Tab inside the card */
+        var f = [go, x];
+        var i = f.indexOf(document.activeElement);
+        e.preventDefault();
+        f[(i + (e.shiftKey ? f.length - 1 : 1)) % f.length].focus();
+      }
+    }
+    x.addEventListener('click', close);
+    wrap.addEventListener('click', function (e) { if (e.target === wrap) close(); });
+    document.addEventListener('keydown', onKey, true);
+    try { card.focus({ preventScroll: true }); } catch (e) { card.focus(); }
   }
 
   function start() {

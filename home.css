@@ -5704,3 +5704,139 @@ html.ks-invited .hero-section .hero-buttons .hero-button-primary {
   background-color: #EDECE0;
   color: #E54F25;
 }
+
+
+/* ============================================================================
+   v76 (Nov 27) — THE INVITE WELCOME CARD. HERS, approved off the canvas
+   https://claude.ai/artifact/1tSQQfxiSCGJEJUzVnYzGc. home.js shows it once per
+   browser for each invite code, over a dimmed page; the coral band stays as the
+   reminder and the bottom bar is retired (home.js no longer attaches it, so the
+   v72 to v75 bar rules are inert). Words are the band's and the old bar's.
+   The coin is signup's invite coin (amber #EDA920, white +).
+   ============================================================================ */
+html.ks-invite-card-open { overflow: hidden; }
+
+.ks-invite-card-wrap {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  background: rgba(30, 26, 25, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  box-sizing: border-box;
+  font-family: Quicksand, sans-serif;
+}
+
+.ks-invite-card-wrap .ks-invite-card {
+  position: relative;
+  width: 100%;
+  max-width: 460px;
+  max-height: 100%;
+  overflow-y: auto;
+  box-sizing: border-box;
+  background: #FFFFFF;
+  color: #1E1A19;
+  border-radius: 22px;
+  padding: 40px 26px 28px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  text-align: center;
+  box-shadow: 0 20px 60px rgba(30, 26, 25, 0.3);
+}
+
+.ks-invite-card-wrap .ks-invite-card-close {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: #1E1A19;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+}
+
+.ks-invite-card-wrap .ks-invite-card-coin {
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  background: #EDA920;
+  color: #FFFFFF;
+  font-size: 34px;
+  font-weight: 700;
+  line-height: 50px;
+  text-align: center;
+}
+
+.ks-invite-card-wrap .ks-invite-card-h {
+  margin: 2px 0 0;
+  font-family: "Instrument Serif", serif;
+  font-weight: 400;
+  font-size: 38px;
+  line-height: 1.05;
+  text-transform: none;
+  text-align: center;
+  color: #1E1A19;
+}
+
+.ks-invite-card-wrap .ks-invite-card-text {
+  margin: 0;
+  font-size: 17px;
+  line-height: 1.45;
+  color: #1E1A19;
+}
+
+.ks-invite-card-wrap .ks-invite-card-button,
+.ks-invite-card-wrap .ks-invite-card-button:visited {
+  margin-top: 8px;
+  align-self: stretch;
+  display: block;
+  background-color: #E54F25;
+  color: #FFFFFF;
+  border-radius: 999px;
+  padding: 15px 20px;
+  font-weight: 700;
+  font-size: 17px;
+  line-height: 1.2;
+  text-decoration: none;
+  transition: transform .15s ease, background-color .15s ease;
+}
+
+.ks-invite-card-wrap .ks-invite-card-button:hover {
+  transform: translateY(-2px);
+  background-color: #B23D22;
+  color: #FFFFFF;
+}
+
+.ks-invite-card-wrap .ks-invite-card-small {
+  margin: 4px 0 0;
+  font-size: 13px;
+  line-height: 1.45;
+  color: #75736E;
+}
+
+.ks-invite-card-wrap :focus-visible { outline: 2px solid #1C4A91; outline-offset: 3px; }
+.ks-invite-card-wrap .ks-invite-card:focus { outline: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .ks-invite-card-wrap .ks-invite-card-button { transition: none; }
+  .ks-invite-card-wrap .ks-invite-card-button:hover { transform: none; }
+}
+
+@media screen and (min-width: 768px) {
+  .ks-invite-card-wrap .ks-invite-card { padding: 44px 44px 36px; gap: 14px; }
+  .ks-invite-card-wrap .ks-invite-card-coin { width: 56px; height: 56px; line-height: 56px; font-size: 38px; }
+  .ks-invite-card-wrap .ks-invite-card-h { font-size: 44px; }
+  .ks-invite-card-wrap .ks-invite-card-text { font-size: 18px; }
+  .ks-invite-card-wrap .ks-invite-card-button { align-self: center; padding: 15px 30px; }
+  .ks-invite-card-wrap .ks-invite-card-small { font-size: 14px; }
+}
