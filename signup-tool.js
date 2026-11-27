@@ -1069,6 +1069,11 @@
 
   /* ---- step 1: the envelope code (core 1B item 24, step c) ---------------- */
 
+  /* HERS Nov 27 (Claude's suggestion, she agreed): only one of step 1's two
+     links is open at a time. Each box leaves its closer here for the other.
+     Closing never empties a box: a typed invite email still rides. */
+  var closeCodeAsk = null, closeInviteBox = null;
+
   function showCode(c) { return c.length === 6 ? c.slice(0, 3) + '-' + c.slice(3) : c; }
 
   function codeAttached() {
@@ -1130,12 +1135,19 @@
     panel.appendChild(note);
     wrap.appendChild(panel);
 
+    function setCodeOpen(open) {
+      S.codeOpen = open;
+      wrap.classList.toggle('is-open', open);
+      tog.setAttribute('aria-expanded', open ? 'true' : 'false');
+      panel.hidden = !open;
+    }
+    closeCodeAsk = function () { setCodeOpen(false); };
     tog.addEventListener('click', function () {
-      S.codeOpen = !S.codeOpen;
-      wrap.classList.toggle('is-open', S.codeOpen);
-      tog.setAttribute('aria-expanded', S.codeOpen ? 'true' : 'false');
-      panel.hidden = !S.codeOpen;
-      if (S.codeOpen) { try { inp.focus(); } catch (e) {} }
+      setCodeOpen(!S.codeOpen);
+      if (S.codeOpen) {
+        if (closeInviteBox) closeInviteBox();
+        try { inp.focus(); } catch (e) {}
+      }
     });
 
     inp.addEventListener('keydown', function (ev) {
@@ -1205,6 +1217,7 @@
   /* ---- step 1: how do you want to start ---------------------------------- */
 
   function step1() {
+    closeCodeAsk = null; closeInviteBox = null;
     formSlot.style.display = 'none';
     head(COPY.s1.head, COPY.s1.sub);
 
@@ -1296,11 +1309,15 @@
         tog.setAttribute('aria-expanded', open ? 'true' : 'false');
         panel.hidden = !open;
       }
-      setOpen(!!S.inviteEmail);
+      setOpen(!!S.inviteEmail && !S.codeOpen);   /* the code box wins if both would open */
+      closeInviteBox = function () { setOpen(false); };
       tog.addEventListener('click', function () {
         var open = !ib.classList.contains('is-open');
         setOpen(open);
-        if (open) { try { ibi.focus(); } catch (e) {} }
+        if (open) {
+          if (closeCodeAsk) closeCodeAsk();
+          try { ibi.focus(); } catch (e) {}
+        }
       });
       ib.appendChild(tog);
       ib.appendChild(panel);
@@ -3114,7 +3131,25 @@
       '.ks-wz-codeask-note{margin:8px 0 0;font-size:14px;line-height:1.45;color:#1E1A19;}',
       '.ks-wz-codeask-note:empty{display:none;}',
       '.ks-wz-codeask-a{color:#1C4A91;font-weight:700;}',
-      '#' + MOUNT_ID + ' .ks-wz-codeask :focus-visible,#' + MOUNT_ID + ' .ks-wz-code :focus-visible{outline-color:#1C4A91;}'
+      '#' + MOUNT_ID + ' .ks-wz-codeask :focus-visible,#' + MOUNT_ID + ' .ks-wz-code :focus-visible{outline-color:#1C4A91;}',
+      /* ==== HERS Nov 27, seen live ====
+         (1) "no charge today" is a darker coral, not ink: her coral hover #B23D22,
+             a solid colour (never a brand colour faded with opacity).
+         (2) "Personal invitation" drops its cream box and green border and reads
+             like "Have a code from your envelope?": navy, bold, no underline, a
+             little larger. Both links match. Appended here, the S469 rules above
+             are left as they were. The code-plus-invite box (--joined) keeps the
+             cream box. */
+      '.ks-wz-fork-n{background:#B23D22;color:#FFFFFF;}',
+      '.ks-wz-codeask-tog{font-size:17px;text-decoration:none;}',
+      '.ks-wz-ibox:not(.ks-wz-ibox--joined){margin-top:12px;background:transparent;border:0;border-radius:0;}',
+      '.ks-wz-ibox:not(.ks-wz-ibox--joined) .ks-wz-ibox-tog{display:inline-block;width:auto;padding:0;border-radius:0;}',
+      '.ks-wz-ibox:not(.ks-wz-ibox--joined) .ks-wz-ibox-l{font-family:inherit;font-size:17px;font-weight:700;line-height:1.4;color:#1C4A91;}',
+      '.ks-wz-ibox:not(.ks-wz-ibox--joined) .ks-wz-ibox-chev{display:none;}',
+      '.ks-wz-ibox:not(.ks-wz-ibox--joined) .ks-wz-ibox-p{padding:10px 0 0;}',
+      '#' + MOUNT_ID + ' .ks-wz-ibox:not(.ks-wz-ibox--joined) :focus-visible{outline-color:#1C4A91;}',
+      '.ks-wz-ibox--joined{background:#EDECE0;border:2px solid #256F43;border-radius:14px;}',
+      '.ks-wz-ibox--joined .ks-wz-ibox-p{padding:0 16px 16px;}'
     ].join('');
     document.head.appendChild(s);
   }
