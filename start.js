@@ -7,6 +7,12 @@
  *     (read live S487), so the card copies that background.
  * v4: board 2 trimmed for phones (hers S487): shorter body (her meta line), the
  *     button straight after the code, the reason line and a shorter sent line under it.
+ * v6: (Nov 27, hers S487) the invite banner shows on /start AND Pick my plan stays.
+ *     home.js adds html.ks-invited while an invite is showing, and home.css uses it
+ *     to hide the hero's main button ("Trial for free" on /old-home). On /start that
+ *     button is Pick my plan, so this file takes the class off on /start only. The
+ *     band and bottom bar don't use the class and still show. Nothing else in
+ *     home.css or home.js reads ks-invited (checked at home @09aa4eff).
  * Mockup https://claude.ai/artifact/UPc56RDwYK4evL7RbiGqpC (boards 1, 2, 3).
  * Loads ONLY on /start (Page Settings, Before </body>, after home.js). CSS: start.css.
  * ----------------------------------------------------------------------------
@@ -33,7 +39,7 @@
  *   S487: she edits once she sees them live).
  * ========================================================================== */
 (function () {
-  var BUILD = 'start v5 (S488)';
+  var BUILD = 'start v6 (Nov 27)';
   var LOG = '[ks-start]';
 
   var TEXT = {
@@ -308,8 +314,17 @@
 
   function release() { root.classList.remove('ks-code-wait'); }
 
+  /* v6: keep Pick my plan on /start when home.js shows an invite. home.js runs
+     first (it sits above this file in the body box) and adds the class once, so
+     taking it off here, and once more after a tick, is enough. */
+  function keepPickMyPlan() {
+    root.classList.remove('ks-invited');
+    setTimeout(function () { root.classList.remove('ks-invited'); }, 0);
+  }
+
   function start() {
     console.log(LOG, 'build', BUILD);
+    keepPickMyPlan();
     if (!document.querySelector('.hero-section')) { release(); return; }
     var c = readCode();
     paintHeroBox(c);
