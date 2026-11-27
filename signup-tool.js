@@ -95,6 +95,24 @@
   var INVITE_WAIT = 3000;   /* ms the page waits behind its loading cover */
   var CHECK_INVITE_URL = 'https://ajsobivqxexcniwifxzz.supabase.co/rest/v1/rpc/check_invite_code';
 
+  /* ---- ENVELOPE SIGN-UP CODE (core 1B item 24, step c) -------------------
+     A code arrives as ?code=CODE, or from the browser's memory, localStorage
+     CODE_KEY as {code, at}, kept CODE_DAYS. /start writes the same key and the
+     same shape (start.js); change both together. check_signup_code answers only
+     'good', 'used', 'expired' or 'unknown'. Only a good code is remembered; a bad
+     one is forgotten; no answer keeps the memory and leaves the code in the box.
+     A good code rides the Memberstack custom field signup-code (Hide from
+     Pre-built UI ON); S2 redeems it after payment (step d).
+     ⚠ A CODE NEVER BLOCKS SIGNUP. Step 1 stays (hers S486).
+     CODE PLUS INVITE LINK (hers Nov 27): a good code decides the page (step 1,
+     the normal plans, S.path never 'invite'). The invite is kept apart in
+     S.codeInvite, NOT S.invite (which would switch the whole wizard to the
+     invite path), and rides invite-code. A bad code falls back to the normal
+     invite path. */
+  var CODE_KEY  = 'ks_signup_code';
+  var CODE_DAYS = 365;
+  var CHECK_CODE_URL = 'https://ajsobivqxexcniwifxzz.supabase.co/rest/v1/rpc/check_signup_code';
+
   /* ONE PLANS CONSTANT. Step 2's cards, the disclosure interpolation and the
      form selection ALL read from here. A price lives in exactly one place.
      ⚠ PRICE IDs ARE PASTED, NEVER TYPED. Pack prices carry `the-` after
@@ -313,9 +331,8 @@
          for so glad youre here." The question is the heading now. */
       head: 'How would you like to start?',
       sub:  'Either option is right.',
+      /* HERS Nov 27: the emojis came off both cards (S385's cue retired). */
       cardA: {
-        /* S385 HER PICK: the emojis are the visual cue now both forks are coral. */
-        emoji: '\uD83D\uDC8C',
         /* S386 HER WORDING (approved S385): the coral top says what she wants,
            the white half underneath says what happens next. */
         title: 'I want to send my items first',
@@ -326,7 +343,6 @@
         sub:   'Send me my first empty swap bag, and I\u2019ll send you my kids\u2019 outgrown items'
       },
       cardB: {
-        emoji: '\u2728',
         title: 'I want to shop first',
         /* S386 HER WORDING: one "first", not two. */
         sub:   'Send me my first empty swap bag with my order'
@@ -543,6 +559,26 @@
       boxSend:  'Your 3 credits will be added when your first bag is processed.'
     },
 
+    /* ---- ENVELOPE CODE ON STEP 1 ---- mockup v2 approved Nov 27
+       (signup-step1-code-mockup-v2.png); she edits the wording once it's built.
+       The answers are /start's TEXT words verbatim (start.js v5). */
+    code: {
+      attachedA: function (c) { return 'Your code ' + c + ' is attached.'; },
+      attachedB: 'Your code tells us the bag inside is yours.',
+      change:    'Change',
+      ask:       'Have a code from your envelope?',
+      holder:    'Enter your code',
+      button:    'Check',
+      checking:  'Checking\u2026',
+      noAnswer:  'We couldn\u2019t check your code just now. Try again in a moment.',
+      unknown:   'We couldn\u2019t find that one. Check it against the label on the front of your envelope.',
+      usedA:     'This code\u2019s already been used.',
+      usedB:     'If you signed up with it, ',
+      usedLink:  'log in',
+      usedC:     ' to see your dashboard.',
+      expired:   'This code has expired. Codes last one year. You can still pick a plan and start swapping.'
+    },
+
     /* ---- generic failure ---- APPROVED Session 63.
        The dashboard's failure line with "save" taken out, because nothing
        saves during signup. */
@@ -571,7 +607,12 @@
     dirty:     false,   /* has she typed anything yet -> drives the tap-out warning */
     codeSent:  false,
     invite:    null,    /* S465: {code, first} once check_invite_code says valid */
-    inviteEmail: ''     /* S465: step 1's box, never checked while she types */
+    inviteEmail: '',    /* S465: step 1's box, never checked while she types */
+    code:      null,    /* envelope code: the cleaned code once check_signup_code says good */
+    codeInvite: null,   /* {code, first}: a good invite link beside a good code (rides invite-code only) */
+    codeOpen:  false,   /* the "Have a code" field is open */
+    codeTyped: '',      /* what sits in that field */
+    codeMsg:   ''       /* '' | unknown | used | expired | noAnswer */
   };
 
   var MAX_STEP = 6;
@@ -1026,11 +1067,149 @@
   }
 
 
+  /* ---- step 1: the envelope code (core 1B item 24, step c) ---------------- */
+
+  function showCode(c) { return c.length === 6 ? c.slice(0, 3) + '-' + c.slice(3) : c; }
+
+  function codeAttached() {
+    var box = el('div', 'ks-wz-code');
+    var t = el('p', 'ks-wz-code-t');
+    t.appendChild(document.createTextNode(COPY.code.attachedA(showCode(S.code)) + ' '));
+    var ch = el('button', 'ks-wz-code-change', COPY.code.change);
+    ch.type = 'button';
+    ch.addEventListener('click', function () {
+      /* Change: the code comes off and the field opens with it inside. */
+      S.codeTyped = showCode(S.code);
+      S.code = null;
+      S.codeOpen = true;
+      S.codeMsg = '';
+      forgetCode();
+      track('code_change');
+      render();
+      try { document.getElementById('ks-wz-code-input').focus(); } catch (e) {}
+    });
+    t.appendChild(ch);
+    box.appendChild(t);
+    box.appendChild(el('p', 'ks-wz-code-s', COPY.code.attachedB));
+    body.appendChild(box);
+  }
+
+  function codeAsk() {
+    var wrap = el('div', 'ks-wz-codeask' + (S.codeOpen ? ' is-open' : ''));
+    var tog = el('button', 'ks-wz-codeask-tog', COPY.code.ask);
+    tog.type = 'button';
+    tog.setAttribute('aria-expanded', S.codeOpen ? 'true' : 'false');
+    tog.setAttribute('aria-controls', 'ks-wz-codeask-p');
+    wrap.appendChild(tog);
+
+    /* ⚠ A DIV, NOT A FORM: the window submit guard in buildShell stops every
+       form submit on step 1. Enter in the box presses Check instead. */
+    var panel = el('div', 'ks-wz-codeask-p');
+    panel.id = 'ks-wz-codeask-p';
+    panel.hidden = !S.codeOpen;
+    var row = el('div', 'ks-wz-codeask-row');
+    var inp = el('input', 'ks-wz-input ks-wz-codeask-input');
+    inp.id = 'ks-wz-code-input';
+    inp.type = 'text';
+    inp.placeholder = COPY.code.holder;
+    inp.setAttribute('aria-label', COPY.code.ask);
+    inp.setAttribute('autocomplete', 'off');
+    inp.setAttribute('autocapitalize', 'characters');
+    inp.setAttribute('spellcheck', 'false');
+    inp.setAttribute('maxlength', '14');
+    inp.value = S.codeTyped;
+    inp.addEventListener('input', function () { S.codeTyped = inp.value; });
+    var btn = el('button', 'ks-wz-codeask-btn', COPY.code.button);
+    btn.type = 'button';
+    row.appendChild(inp);
+    row.appendChild(btn);
+    panel.appendChild(row);
+    var note = el('p', 'ks-wz-codeask-note');
+    note.setAttribute('aria-live', 'polite');
+    paintCodeMsg(note);
+    panel.appendChild(note);
+    wrap.appendChild(panel);
+
+    tog.addEventListener('click', function () {
+      S.codeOpen = !S.codeOpen;
+      wrap.classList.toggle('is-open', S.codeOpen);
+      tog.setAttribute('aria-expanded', S.codeOpen ? 'true' : 'false');
+      panel.hidden = !S.codeOpen;
+      if (S.codeOpen) { try { inp.focus(); } catch (e) {} }
+    });
+
+    inp.addEventListener('keydown', function (ev) {
+      if (ev.key === 'Enter') { ev.preventDefault(); btn.click(); }
+    });
+    btn.addEventListener('click', function () {
+      if (btn.disabled) return;   /* in-flight guard */
+      var c = cleanCode(inp.value).slice(0, 12);
+      if (!c) { try { inp.focus(); } catch (e) {} return; }
+      btn.disabled = true;
+      btn.textContent = COPY.code.checking;
+      S.codeMsg = '';
+      paintCodeMsg(note);
+      checkCode(c, function (ans) {
+        track('code_check', { answer: ans || 'none' });
+        if (ans === 'good') {
+          S.code = c; S.codeOpen = false; S.codeTyped = ''; S.codeMsg = '';
+          rememberCode(c);
+          S.dirty = true;
+          render();
+          return;
+        }
+        if (ans) forgetCode();
+        S.codeMsg = ans || 'noAnswer';
+        btn.disabled = false;
+        btn.textContent = COPY.code.button;
+        paintCodeMsg(note);
+      });
+    });
+    body.appendChild(wrap);
+  }
+
+  /* /start's words for each answer. A bad code never blocks: the cards still work. */
+  function paintCodeMsg(note) {
+    clear(note);
+    var m = S.codeMsg;
+    if (!m) return;
+    if (m === 'used') {
+      note.appendChild(document.createTextNode(COPY.code.usedA + ' ' + COPY.code.usedB));
+      var a = el('a', 'ks-wz-codeask-a', COPY.code.usedLink);
+      a.href = '/login';
+      note.appendChild(a);
+      note.appendChild(document.createTextNode(COPY.code.usedC));
+      return;
+    }
+    note.textContent = m === 'unknown' ? COPY.code.unknown
+                     : m === 'expired' ? COPY.code.expired
+                     : COPY.code.noAnswer;
+  }
+
+  /* Code plus invite link: her approved lines in the invite box's place. */
+  function codeInviteLines() {
+    var ib = el('div', 'ks-wz-ibox is-open ks-wz-ibox--joined');
+    var panel = el('div', 'ks-wz-ibox-p');
+    panel.appendChild(el('p', 'ks-wz-ibox-lead', COPY.inv.lineA(S.codeInvite.first)));
+    [[COPY.inv.boxShopL, COPY.inv.boxShop], [COPY.inv.boxSendL, COPY.inv.boxSend]].forEach(function (ln) {
+      var p = el('p', 'ks-wz-ibox-h');
+      p.appendChild(el('strong', null, ln[0]));
+      p.appendChild(document.createTextNode(' ' + ln[1]));
+      panel.appendChild(p);
+    });
+    ib.appendChild(panel);
+    body.appendChild(ib);
+  }
+
+
   /* ---- step 1: how do you want to start ---------------------------------- */
 
   function step1() {
     formSlot.style.display = 'none';
     head(COPY.s1.head, COPY.s1.sub);
+
+    /* Envelope code, mockup v2: a quiet cream line above the cards. */
+    if (S.code) codeAttached();
 
     var wrap = el('div', 'ks-wz-forks' + (S.path ? ' has-pick' : ''));
     [['send', COPY.s1.cardA], ['shop', COPY.s1.cardB]].forEach(function (pair) {
@@ -1038,13 +1217,10 @@
       var b = el('button', 'ks-wz-fork ks-wz-fork--' + pathKey +
                 (S.path === pathKey ? ' is-on' : ''));
       b.type = 'button';
-      /* S386 HER PICK, OPTION C: a split card. Coral top (emoji, what she
+      /* S386 HER PICK, OPTION C: a split card. Coral top (what she
          wants, the check), white half underneath (what happens next). Both
          halves sit inside the one button, so the whole card is the tap. */
       var top = el('span', 'ks-wz-fork-top');
-      var em = el('span', 'ks-wz-fork-e', c.emoji);
-      em.setAttribute('aria-hidden', 'true');
-      top.appendChild(em);
       var txt = el('span', 'ks-wz-fork-txt');
       var t = el('span', 'ks-wz-fork-t', c.title);
       txt.appendChild(t);
@@ -1071,13 +1247,21 @@
     });
     body.appendChild(wrap);
 
+    /* Envelope code, mockup v2: no code = a small navy link under the cards. */
+    if (!S.code) codeAsk();
+
+    /* Code plus invite link (hers Nov 27): the Personal invitation box gives way
+       to her approved lines. Never lineB ("land the moment you finish"), which
+       is untrue for send first. */
+    if (S.codeInvite) codeInviteLines();
+
     /* S465, board 9, HERS S465: UNDER the two cards (asked and kept). Only when
        no invite link was used. Optional, never checked while she types (that
        would tell her who's a member); S2 matches it after payment.
        S469 HERS: cream box, green border, closed to one row until tapped.
        It starts OPEN when an email is already in it (she came Back). Closing
        only hides it: the email stays in S.inviteEmail and still rides. */
-    if (!S.invite) {
+    if (!S.invite && !S.codeInvite) {
       var ib = el('div', 'ks-wz-ibox');
       var tog = el('button', 'ks-wz-ibox-tog');
       tog.type = 'button';
@@ -1342,8 +1526,13 @@
        (made S464, Hide from Pre-built UI ON). S2 reads them off customFields and
        runs record_referral after payment. Always written, empty when unused, so
        a stale value from an earlier attempt in this tab can't ride along. */
-    putHidden(f, 'invite-code',  S.invite ? S.invite.code : '');
-    putHidden(f, 'invite-email', S.invite ? '' : S.inviteEmail);
+    putHidden(f, 'invite-code',  S.invite ? S.invite.code : (S.codeInvite ? S.codeInvite.code : ''));
+    putHidden(f, 'invite-email', (S.invite || S.codeInvite) ? '' : S.inviteEmail);
+
+    /* Envelope code (1B item 24): the Memberstack custom field signup-code
+       (made Nov 27, Hide from Pre-built UI ON). S2 redeems it after payment.
+       Always written, empty when unused, like the two above. */
+    putHidden(f, 'signup-code',  S.code || '');
 
     /* consent-return.js runs site-wide and writes the row on whatever page she
        lands on after Stripe. THE WIZARD MUST KEEP DOING THIS until that script
@@ -2198,8 +2387,6 @@
       /* S469: each card's outline matches its own top (the shop card was ringed in coral). */
       '.ks-wz-fork--shop{border-color:#28498D;}',
       '.ks-wz-forks.has-pick .ks-wz-fork:not(.is-on){opacity:.5;}',
-      /* S385: the emoji sits left of the words, plain, no circle (her pick off the mockup). */
-      '.ks-wz-fork-e{flex:0 0 auto;font-size:30px;line-height:1;}',
       '.ks-wz-fork-txt{display:block;flex:1 1 auto;min-width:0;}',
       '.ks-wz-fork-t{display:block;font-size:17px;font-weight:600;color:#FFFFFF;}',
       /* S386: kept whole, so on a phone it drops to the next line in one piece. */
@@ -2906,7 +3093,28 @@
       '.ks-wz-ibox-h + .ks-wz-ibox-h{margin-top:4px;}',
       '.ks-wz-ibox-h strong{color:#256F43;font-weight:600;}',
       /* S469: inside the green box the focus ring is green, not the site-wide blue. */
-      '#' + MOUNT_ID + ' .ks-wz-ibox :focus-visible{outline-color:#256F43;}'
+      '#' + MOUNT_ID + ' .ks-wz-ibox :focus-visible{outline-color:#256F43;}',
+      /* ==== ENVELOPE CODE ON STEP 1 (1B item 24 c, mockup v2 Nov 27) ==== */
+      '.ks-wz-ibox--joined{padding-top:16px;}',
+      '.ks-wz-code{background:#EDECE0;border-radius:12px;padding:12px 16px;margin:0 0 16px;color:#1E1A19;}',
+      '.ks-wz-code-t{margin:0;font-size:15px;font-weight:600;line-height:1.45;}',
+      '.ks-wz-code-s{margin:4px 0 0;font-size:13px;line-height:1.45;color:#75736E;}',
+      '.ks-wz-code-change,.ks-wz-codeask-tog{background:none;border:0;padding:0;cursor:pointer;font-family:inherit;',
+        'color:#1C4A91;font-weight:700;text-decoration:underline;text-underline-offset:2px;}',
+      '.ks-wz-code-change{font-size:14px;}',
+      '.ks-wz-codeask{margin-top:16px;}',
+      '.ks-wz-codeask-tog{font-size:15px;text-align:left;}',
+      '.ks-wz-codeask-p{margin-top:10px;}',
+      '.ks-wz-codeask-p[hidden]{display:none;}',
+      '.ks-wz-codeask-row{display:flex;gap:8px;align-items:stretch;}',
+      '.ks-wz-codeask-row .ks-wz-codeask-input{flex:1 1 auto;min-width:0;width:auto;text-transform:uppercase;border-color:#C9C7BC;}',
+      '.ks-wz-codeask-btn{flex:0 0 auto;border:0;border-radius:10px;padding:0 18px;cursor:pointer;',
+        'font-family:inherit;font-size:16px;font-weight:700;background:#1C4A91;color:#FFFFFF;}',
+      '.ks-wz-codeask-btn[disabled]{opacity:.6;cursor:default;}',
+      '.ks-wz-codeask-note{margin:8px 0 0;font-size:14px;line-height:1.45;color:#1E1A19;}',
+      '.ks-wz-codeask-note:empty{display:none;}',
+      '.ks-wz-codeask-a{color:#1C4A91;font-weight:700;}',
+      '#' + MOUNT_ID + ' .ks-wz-codeask :focus-visible,#' + MOUNT_ID + ' .ks-wz-code :focus-visible{outline-color:#1C4A91;}'
     ].join('');
     document.head.appendChild(s);
   }
@@ -2944,25 +3152,56 @@
        loading cover (the head box keeps #ks-signup hidden until READY_ATTR), so
        step 1 never flashes and vanishes. At most INVITE_WAIT, then the normal
        wizard. */
+    /* Envelope code (1B item 24): checked beside the invite, behind the same
+       cover and inside the same INVITE_WAIT. Both answers are applied together
+       in settle(), because a good code changes what a good invite does. */
     var code = readInvite();
-    if (!code) { start(); return; }
-    var done = false;
-    var t = setTimeout(function () { if (!done) { done = true; start(); } }, INVITE_WAIT);
-    checkInvite(code, function (res) {
+    var sc = readCode();
+    if (!code && !sc) { start(); return; }
+    var done = false, resInv, resCode, waiting = (code ? 1 : 0) + (sc ? 1 : 0);
+    function settle() {
       if (done) return;
       done = true;
       clearTimeout(t);
-      if (res && res.valid === true) {
-        S.invite = { code: code, first: res.first_name || 'Your friend' };
-        S.path = 'invite';
-        S.step = 2;
-        track('invite_valid');
-      } else if (res && res.valid === false) {
-        forgetInvite();
-        track('invite_invalid');
+      if (sc) {
+        if (resCode === 'good') {
+          S.code = sc;
+          rememberCode(sc);
+          track('code_valid');
+        } else {
+          /* bad: forgotten, the field opens with /start's words. No answer: the
+             memory is kept and the field opens with the code in it. */
+          if (resCode) forgetCode();
+          S.codeOpen = true;
+          S.codeTyped = showCode(sc);
+          S.codeMsg = resCode || 'noAnswer';
+          track('code_invalid', { answer: resCode || 'none' });
+        }
+      }
+      if (code) {
+        if (resInv && resInv.valid === true) {
+          var inv = { code: code, first: resInv.first_name || 'Your friend' };
+          if (S.code) {
+            /* a good code decides the page; the invite only rides */
+            S.codeInvite = inv;
+            track('invite_with_code');
+          } else {
+            S.invite = inv;
+            S.path = 'invite';
+            S.step = 2;
+            track('invite_valid');
+          }
+        } else if (resInv && resInv.valid === false) {
+          forgetInvite();
+          track('invite_invalid');
+        }
       }
       start();
-    });
+    }
+    function one() { waiting -= 1; if (waiting <= 0) settle(); }
+    var t = setTimeout(settle, INVITE_WAIT);
+    if (code) checkInvite(code, function (res) { resInv = res; one(); });
+    if (sc) checkCode(sc, function (ans) { resCode = ans; one(); });
   }
 
   function start() {
@@ -2993,6 +3232,37 @@
     return '';
   }
   function forgetInvite() { try { localStorage.removeItem(INVITE_KEY); } catch (e) {} }
+
+  /* Envelope code: ?code= first, else memory under CODE_DAYS old. Unlike the
+     invite, a code from the link is remembered only once it checks good
+     (start.js does the same). Up to 12 characters, as start.js. */
+  function readCode() {
+    var c = '';
+    try { c = cleanCode(new URLSearchParams(window.location.search).get('code')).slice(0, 12); } catch (e) {}
+    if (c) return c;
+    try {
+      var m = JSON.parse(localStorage.getItem(CODE_KEY) || 'null');
+      if (m && m.code && m.at && (Date.now() - m.at) < CODE_DAYS * 864e5) return cleanCode(m.code).slice(0, 12);
+    } catch (e) {}
+    return '';
+  }
+  function rememberCode(c) { try { localStorage.setItem(CODE_KEY, JSON.stringify({ code: c, at: Date.now() })); } catch (e) {} }
+  function forgetCode() { try { localStorage.removeItem(CODE_KEY); } catch (e) {} }
+  /* Answers 'good' | 'used' | 'expired' | 'unknown', or null on any failure. */
+  function checkCode(c, cb) {
+    var settled = false;
+    function fin(v) { if (settled) return; settled = true; cb(v); }
+    setTimeout(function () { fin(null); }, 8000);
+    try {
+      fetch(CHECK_CODE_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'apikey': ANON, 'Authorization': 'Bearer ' + ANON },
+        body: JSON.stringify({ p_code: c })
+      }).then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (j) { fin(j === 'good' || j === 'used' || j === 'expired' || j === 'unknown' ? j : null); })
+        .catch(function () { fin(null); });
+    } catch (e) { fin(null); }
+  }
   /* Answers the parsed reply, or null on any failure (null keeps the memory). */
   function checkInvite(code, cb) {
     try {
