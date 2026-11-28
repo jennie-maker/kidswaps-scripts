@@ -4753,7 +4753,7 @@ function paintCloset(s) {
   var CODE_URL = "https://ajsobivqxexcniwifxzz.supabase.co/functions/v1/member-code";
   var CODE_TEXT = {
     ask:       'Have a QR code on your envelope?',
-    holder:    'Type the code under the QR',
+    holder:    'Code under the QR',   // hers Nov 27: shorter, smaller (CSS ::placeholder 14px)
     label:     'Your code',
     button:    'Check',
     checking:  'Checking…',

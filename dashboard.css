@@ -2493,6 +2493,8 @@
   .ks-code .ks-code-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   .ks-code .ks-code-input { flex: 1; min-width: 0; height: 48px; margin: 0; border-radius: 11px; border: 2px solid #FFFFFF; background: #FFFFFF; padding: 0 14px; font-family: Quicksand, sans-serif; font-weight: 600; font-size: 16px; color: #1E1A19; box-sizing: border-box; }
   .ks-code .ks-code-input:focus { outline: none; border-color: #1C4A91; }
+  /* hers Nov 27: the hint smaller than the typed text (typed stays 16px so iPhone won't zoom) */
+  .ks-code .ks-code-input::placeholder { font-size: 14px; font-weight: 500; color: #75736E; opacity: 1; }
   .ks-code .ks-code-check { flex-shrink: 0; height: 48px; padding: 0 22px; border-radius: 999px; border: none; background: #1C4A91; color: #FFFFFF; font-family: Quicksand, sans-serif; font-weight: 700; font-size: 16px; cursor: pointer; }
   .ks-code .ks-code-check:disabled { opacity: .75; cursor: default; }
   .ks-code .ks-code-msg { font-size: 16px; font-weight: 600; line-height: 1.4; color: #B23D22; }
