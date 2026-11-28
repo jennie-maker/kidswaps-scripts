@@ -2479,7 +2479,12 @@
    Delete this block to undo the look (the JS still runs, unstyled). */
   .ks-code { display: flex; flex-direction: column; align-items: center; gap: 12px; margin: 14px auto 0; width: 100%; max-width: 420px; text-align: center; font-family: Quicksand, sans-serif; }
   .ks-code.ks-code--low { margin-top: 18px; }
-  .ks-code.ks-code--card { margin-top: 10px; }
+  .ks-code.ks-code--card { margin-top: 10px; max-width: 300px; }
+  /* In the card the column is ~366px and the box ran past the divider (measured Nov 27,
+     walk8 at 1239px): stack it there, input on top, Check full width under it. */
+  .ks-code.ks-code--card .ks-code-box { flex-direction: column; align-items: stretch; }
+  .ks-code.ks-code--card .ks-code-input { flex: 0 0 auto; width: 100%; }
+  .ks-code.ks-code--card .ks-code-check { width: 100%; }
   .ks-code .ks-code-ask { all: unset; cursor: pointer; color: #75736E; font-weight: 600; font-size: 14px; line-height: 1.4; text-decoration: underline; text-underline-offset: 3px; }
   .ks-code .ks-code-ask:hover { color: #1E1A19; }
   .ks-code .ks-code-ask:focus-visible { outline: 2px solid #1C4A91; outline-offset: 3px; border-radius: 4px; }
