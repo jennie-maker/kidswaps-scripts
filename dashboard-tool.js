@@ -4733,6 +4733,116 @@ function paintCloset(s) {
   // ---------- RUN ----------
   setTimeout(reveal, 4000);
 
+  // ---------- ENVELOPE CODE BOX (core 1B item 24 step d2, Nov 27, hers) ----------
+  // For a member who signed up WITHOUT her envelope code. Mockup approved Nov 27
+  // (https://claude.ai/artifact/5uuvut22vtT3as9KPKGfU6). The server half is the member-code
+  // edge fn: action 'status' (has she used a code?) and 'redeem', which runs
+  // redeem_signup_code_with_bag, the same step S2 runs after payment (code marked used,
+  // her signup bag row written; safe twice).
+  // WHERE (hers Nov 27): under the greeting while she is new / has no bag yet; otherwise
+  // right after .credit-pack-menu ("Short on credits?"), which works even when that menu
+  // is hidden (paused, cancelled). Cancelled members see it too (core d2).
+  // FAILS QUIET: no token, a failed status call, or a code already used = no box at all.
+  // ⚠ The wording is hers (Nov 27, "Have a QR code on your envelope?"); /signup and /start
+  //   still say "Have a code from your envelope?" until their next commits.
+  var CODE_URL = "https://ajsobivqxexcniwifxzz.supabase.co/functions/v1/member-code";
+  var CODE_TEXT = {
+    ask:       'Have a QR code on your envelope?',
+    holder:    'Type the code under the QR',
+    label:     'Your code',
+    button:    'Check',
+    checking:  'Checking…',
+    attachedA: function (c) { return 'Your code ' + c + ' is attached.'; },
+    attachedB: 'Your code tells us the bag inside is yours.',
+    unknown:   'We couldn’t find that one. Check it against the label on the front of your envelope.',
+    used:      'This code’s already been used. If that doesn’t sound right, email me at jennie@kidswaps.com.',
+    expired:   'This code has expired. Codes last one year.',
+    noAnswer:  'We couldn’t check your code just now. Try again in a moment.'
+  };
+  var _codeS = null;
+  function codeCall(body) {
+    var tk = window.$memberstackDom.getMemberCookie();
+    if (!tk) return Promise.reject(new Error('no token'));
+    return fetch(CODE_URL, {
+      method: 'POST',
+      headers: { 'x-ms-token': tk, 'apikey': ANON, 'Authorization': 'Bearer ' + ANON, 'Content-Type': 'application/json' },
+      body: JSON.stringify(body)
+    }).then(function (r) { return r.json(); });
+  }
+  function codeShow(c) { return c.length === 6 ? c.slice(0, 3) + '-' + c.slice(3) : c; }
+  function codeBoxMaybe(s) {
+    _codeS = s;
+    if (document.querySelector('.ks-code')) return;
+    codeCall({ action: 'status' }).then(function (d) {
+      if (!d || d.ok !== true || d.code) return;   // used already, or we don't know: no box
+      codeBoxBuild(s);
+    }).catch(function () {});
+  }
+  function codeBoxBuild(s) {
+    if (document.querySelector('.ks-code')) return;
+    var b = s && s.bags;
+    var top = _jjOn || !!(b && b.has_bag_history === false);
+    var anchor = top ? document.querySelector('.ks-greet-cta') : document.querySelector('.credit-pack-menu');
+    if (!anchor) anchor = document.querySelector('.ks-greet-cta');
+    if (!anchor || !anchor.parentNode) return;
+    var wrap = document.createElement('div');
+    wrap.className = 'ks-code' + (top ? ' ks-code--top' : ' ks-code--low');
+    wrap.innerHTML =
+      '<button type="button" class="ks-code-ask" aria-expanded="false">' + esc(CODE_TEXT.ask) + '</button>' +
+      '<div class="ks-code-box" hidden>' +
+        '<label class="ks-code-label" for="ks-code-input">' + esc(CODE_TEXT.label) + '</label>' +
+        '<input id="ks-code-input" class="ks-code-input" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="12" placeholder="' + esc(CODE_TEXT.holder) + '">' +
+        '<button type="button" class="ks-code-check">' + esc(CODE_TEXT.button) + '</button>' +
+      '</div>' +
+      '<div class="ks-code-msg" role="status" aria-live="polite"></div>';
+    anchor.parentNode.insertBefore(wrap, anchor.nextSibling);
+    var ask = wrap.querySelector('.ks-code-ask'), box = wrap.querySelector('.ks-code-box');
+    var inp = wrap.querySelector('.ks-code-input'), btn = wrap.querySelector('.ks-code-check');
+    var msg = wrap.querySelector('.ks-code-msg');
+    ask.addEventListener('click', function () {
+      var open = box.hidden;
+      box.hidden = !open;
+      ask.setAttribute('aria-expanded', open ? 'true' : 'false');
+      if (open) inp.focus(); else msg.textContent = '';
+    });
+    inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); btn.click(); } });
+    btn.addEventListener('click', function () {
+      var clean = String(inp.value || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+      msg.textContent = '';
+      if (clean.length !== 6) { msg.textContent = CODE_TEXT.unknown; return; }
+      btn.disabled = true; btn.textContent = CODE_TEXT.checking;
+      codeCall({ action: 'redeem', code: clean }).then(function (d) {
+        btn.disabled = false; btn.textContent = CODE_TEXT.button;
+        var r = d && d.ok === true ? d.result : null;
+        if (r === 'redeemed' || r === 'already_yours') { codeAttached(wrap, d.code || clean); return; }
+        msg.textContent = r === 'used' ? CODE_TEXT.used
+                        : r === 'expired' ? CODE_TEXT.expired
+                        : r === 'unknown' ? CODE_TEXT.unknown
+                        : CODE_TEXT.noAnswer;
+        if (!r) console.error('[ks-dash] member-code redeem', d);
+      }).catch(function (e) {
+        btn.disabled = false; btn.textContent = CODE_TEXT.button;
+        msg.textContent = CODE_TEXT.noAnswer;
+        console.error('[ks-dash] member-code redeem', e);
+      });
+    });
+  }
+  function codeAttached(wrap, code) {
+    wrap.innerHTML =
+      '<div class="ks-code-note">' +
+        '<div class="ks-code-note-a">' + esc(CODE_TEXT.attachedA(codeShow(code))) + '</div>' +
+        '<div class="ks-code-note-b">' + esc(CODE_TEXT.attachedB) + '</div>' +
+      '</div>';
+    // Her envelope bag is now a bag out: repaint the greeting and bag button as if
+    // member-state had said so. A reload reads it for real (and the box stays gone).
+    try {
+      var s2 = JSON.parse(JSON.stringify(_codeS || {}));
+      s2.bags = Object.assign({}, s2.bags || {}, { bag_out: true, bag_shipped: true, has_bag_history: true, return_delivered: false });
+      paintGreeting(s2);
+      paintBagButton(s2);
+    } catch (e) { console.error('[ks-dash] code repaint', e); }
+  }
+
   var token = window.$memberstackDom.getMemberCookie();
   if (!token) { console.error('member-state: no token (logged out?)'); reveal(); return; }
 
@@ -4750,7 +4860,7 @@ function paintCloset(s) {
   })
     .then(function (res) { return res.json(); })
     .then(function (state) {
-if (state && !state.error) { applyFake(state); nameFromState(state); paint(state); paintGreeting(state); paintBagButton(state); addrBuild(); packWaitStart(); jjWaitMaybe(state); planNoteMaybe(state); kidsStepMaybe(state); }
+if (state && !state.error) { applyFake(state); nameFromState(state); paint(state); paintGreeting(state); paintBagButton(state); addrBuild(); packWaitStart(); jjWaitMaybe(state); planNoteMaybe(state); kidsStepMaybe(state); codeBoxMaybe(state); }
 else { console.error('member-state error', state); neutralGreeting(); jjWaitMaybe(null); }
     })
     .catch(function (e) { console.error('member-state paint error', e); neutralGreeting(); });
