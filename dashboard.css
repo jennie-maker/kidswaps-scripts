@@ -2471,15 +2471,17 @@
 /* ---------- Nov 27, hers ----------
    ENVELOPE CODE BOX (core 1B item 24 step d2), built by dashboard-tool.js codeBoxBuild().
    Mockup approved Nov 27: https://claude.ai/artifact/5uuvut22vtT3as9KPKGfU6
-   A navy link "Have a QR code on your envelope?" opens a cream box (input + navy Check);
-   a good code swaps the box for a cream note. .ks-code--top sits under the greeting button
-   (a new member), .ks-code--low after "Short on credits?". Inputs stay at 16px (iPhone zoom).
+   A SMALL GREY underlined link "Have a QR code on your envelope?" (hers Nov 27: quiet, most
+   members never have an envelope) opens a cream box (input + navy Check); a good code swaps
+   the box for a cream note. .ks-code--card sits at the end of the credits card (.ksb-meta)
+   under the first-bag line; .ks-code--low after "Short on credits?". Inputs stay at 16px.
    The button selectors are (0,2,0) to beat Webflow's button and All Links styles.
    Delete this block to undo the look (the JS still runs, unstyled). */
   .ks-code { display: flex; flex-direction: column; align-items: center; gap: 12px; margin: 14px auto 0; width: 100%; max-width: 420px; text-align: center; font-family: Quicksand, sans-serif; }
-  .ks-code.ks-code--low { margin-top: 22px; }
-  .ks-code .ks-code-ask { all: unset; cursor: pointer; color: #1C4A91; font-weight: 700; font-size: 17px; line-height: 1.3; text-decoration: none; }
-  .ks-code .ks-code-ask:hover { color: #163a73; }
+  .ks-code.ks-code--low { margin-top: 18px; }
+  .ks-code.ks-code--card { margin-top: 10px; }
+  .ks-code .ks-code-ask { all: unset; cursor: pointer; color: #75736E; font-weight: 600; font-size: 14px; line-height: 1.4; text-decoration: underline; text-underline-offset: 3px; }
+  .ks-code .ks-code-ask:hover { color: #1E1A19; }
   .ks-code .ks-code-ask:focus-visible { outline: 2px solid #1C4A91; outline-offset: 3px; border-radius: 4px; }
   .ks-code .ks-code-box { display: flex; gap: 10px; align-items: center; background: #EDECE0; border-radius: 14px; padding: 12px; width: 100%; box-sizing: border-box; }
   .ks-code .ks-code-box[hidden] { display: none; }

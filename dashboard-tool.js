@@ -1293,6 +1293,7 @@ label.textContent = 'Credit Bank';   // hers S406
     wrap.innerHTML = info.html;
     bankArmPop(wrap);
     bankArmPack(wrap);
+    if (_codeWrap) codeReseat();   // Nov 27 (d2): the envelope code box lives inside this card
     var seen = bankSeenGet(), from;
     if (opts.still) from = info.coins;
     else if (seen === null) from = 0;                 // first visit: the full pour
@@ -4739,9 +4740,13 @@ function paintCloset(s) {
   // edge fn: action 'status' (has she used a code?) and 'redeem', which runs
   // redeem_signup_code_with_bag, the same step S2 runs after payment (code marked used,
   // her signup bag row written; safe twice).
-  // WHERE (hers Nov 27): under the greeting while she is new / has no bag yet; otherwise
-  // right after .credit-pack-menu ("Short on credits?"), which works even when that menu
-  // is hidden (paused, cancelled). Cancelled members see it too (core d2).
+  // WHERE (hers Nov 27, option 2 after seeing it live): a SMALL GREY link inside the
+  // credits card, at the end of .ksb-meta, while the card shows the first-bag line
+  // (bankEmpty(s).freeBag). Everyone else: right after .credit-pack-menu ("Short on
+  // credits?"), which works even when that menu is hidden (new, paused, cancelled).
+  // Cancelled members see it too (core d2). Never under the greeting (too loud, hers).
+  // ⚠ paintBank REBUILDS the card's innerHTML (pack landing, pours), so it calls
+  //   codeReseat() to put the box back. The spot is decided once, at build.
   // FAILS QUIET: no token, a failed status call, or a code already used = no box at all.
   // ⚠ The wording is hers (Nov 27, "Have a QR code on your envelope?"); /signup and /start
   //   still say "Have a code from your envelope?" until their next commits.
@@ -4759,7 +4764,7 @@ function paintCloset(s) {
     expired:   'This code has expired. Codes last one year.',
     noAnswer:  'We couldn’t check your code just now. Try again in a moment.'
   };
-  var _codeS = null;
+  var _codeS = null, _codeWrap = null;
   function codeCall(body) {
     var tk = window.$memberstackDom.getMemberCookie();
     if (!tk) return Promise.reject(new Error('no token'));
@@ -4780,13 +4785,10 @@ function paintCloset(s) {
   }
   function codeBoxBuild(s) {
     if (document.querySelector('.ks-code')) return;
-    var b = s && s.bags;
-    var top = _jjOn || !!(b && b.has_bag_history === false);
-    var anchor = top ? document.querySelector('.ks-greet-cta') : document.querySelector('.credit-pack-menu');
-    if (!anchor) anchor = document.querySelector('.ks-greet-cta');
-    if (!anchor || !anchor.parentNode) return;
+    var inCard = false;
+    try { inCard = !!bankEmpty(s).freeBag; } catch (e) {}
     var wrap = document.createElement('div');
-    wrap.className = 'ks-code' + (top ? ' ks-code--top' : ' ks-code--low');
+    wrap.className = 'ks-code' + (inCard ? ' ks-code--card' : ' ks-code--low');
     wrap.innerHTML =
       '<button type="button" class="ks-code-ask" aria-expanded="false">' + esc(CODE_TEXT.ask) + '</button>' +
       '<div class="ks-code-box" hidden>' +
@@ -4795,7 +4797,8 @@ function paintCloset(s) {
         '<button type="button" class="ks-code-check">' + esc(CODE_TEXT.button) + '</button>' +
       '</div>' +
       '<div class="ks-code-msg" role="status" aria-live="polite"></div>';
-    anchor.parentNode.insertBefore(wrap, anchor.nextSibling);
+    _codeWrap = wrap;
+    if (!codeReseat()) { _codeWrap = null; return; }
     var ask = wrap.querySelector('.ks-code-ask'), box = wrap.querySelector('.ks-code-box');
     var inp = wrap.querySelector('.ks-code-input'), btn = wrap.querySelector('.ks-code-check');
     var msg = wrap.querySelector('.ks-code-msg');
@@ -4827,6 +4830,22 @@ function paintCloset(s) {
       });
     });
   }
+  // Puts the box in its spot (or back there after paintBank rebuilt the card).
+  // Returns false when there is nowhere to put it (then no box, never a loud fallback).
+  function codeReseat() {
+    var wrap = _codeWrap;
+    if (!wrap) return false;
+    if (wrap.classList.contains('ks-code--card')) {
+      var meta = document.querySelector('.ksb .ksb-meta');
+      if (!meta) return false;
+      if (wrap.parentNode !== meta || meta.lastElementChild !== wrap) meta.appendChild(wrap);
+      return true;
+    }
+    var pm = document.querySelector('.credit-pack-menu');
+    if (!pm || !pm.parentNode) return false;
+    if (pm.nextSibling !== wrap) pm.parentNode.insertBefore(wrap, pm.nextSibling);
+    return true;
+  }
   function codeAttached(wrap, code) {
     wrap.innerHTML =
       '<div class="ks-code-note">' +
@@ -4840,6 +4859,7 @@ function paintCloset(s) {
       s2.bags = Object.assign({}, s2.bags || {}, { bag_out: true, bag_shipped: true, has_bag_history: true, return_delivered: false });
       paintGreeting(s2);
       paintBagButton(s2);
+      paintBank(s2, { still: true });   // the card's first-bag line no longer fits; codeReseat keeps the note
     } catch (e) { console.error('[ks-dash] code repaint', e); }
   }
 
