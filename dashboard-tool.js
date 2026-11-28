@@ -4787,6 +4787,11 @@ function paintCloset(s) {
     if (document.querySelector('.ks-code')) return;
     var inCard = false;
     try { inCard = !!bankEmpty(s).freeBag; } catch (e) {}
+    // HERS Nov 27 (seen live on her own account): only while she is NEW and we have no bag
+    // from her. In the card while it shows the first-bag line; under "Short on credits?"
+    // only for a just-joined member (_jjOn, until her first bag ships). Everyone else, and
+    // cancelled members (this replaces the core's "show for cancelled too"): no link.
+    if (!inCard && !_jjOn) return;
     var wrap = document.createElement('div');
     wrap.className = 'ks-code' + (inCard ? ' ks-code--card' : ' ks-code--low');
     wrap.innerHTML =
