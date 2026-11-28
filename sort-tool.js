@@ -29,11 +29,17 @@
    (No brand or Miscellaneous: her Miscellaneous items of the same kind), read through the doorman's
    get_member_past_items. "Yes, this one" fills the fields and saves the link as
    intake_records.returned_from_inventory_id; Undo, a brand change or a clothing/toy switch removes it.
-   Short name has autocomplete off (iPhone offered AutoFill Contact). */
+   Short name has autocomplete off (iPhone offered AutoFill Contact).
+   v15 (S491, envelope codes step e, hers: option A): THE RETURN-LABEL SCAN FINDS THE BAG. Scanning or
+   typing a return label asks the doorman's find_bag_by_return_tracking (S27's own suffix rule), which
+   fills in the member whose bag is out with that label and shows "Envelope code TST-N29" on a code bag.
+   A label from a sign-up code nobody has used yet says so, and Start sorting stays off: the bag is set
+   aside until she signs up or enters the code on her dashboard, then scanned again. No match, or any
+   lookup failure, leaves the old way: pick the member by name. */
 (function () {
   "use strict";
 
-  var BUILD = "sort-tool S484 v14";
+  var BUILD = "sort-tool S491 v15";
   var ROOT_ID = "ks-sort-app";
   var BASE = "https://ajsobivqxexcniwifxzz.supabase.co/functions/v1";
   var DOOR = BASE + "/grading-db";   // S440: also lets through POST /rpc/get_bag_email_parts, and no other function
@@ -73,7 +79,7 @@
     nextSku: "",
     item: null,
     viewRec: null,       // a saved record opened from the dots
-    start: { trackQ: "", memberQ: "", members: [], member: null, clothing: "", toy: "" },
+    start: { trackQ: "", memberQ: "", members: [], member: null, clothing: "", toy: "", look: null },
     close: { note: "" },
     addBrand: null,      // { name, tier } while the new-brand panel is open
     freedSku: "",
@@ -632,8 +638,66 @@
         .catch(function (e) { console.error("[sort-tool members]", e); });
     }, 250);
   }
+  // S491: the return label finds whose bag this is (find_bag_by_return_tracking, through grading-db).
+  var trackTimer = null;
+  function lookupTrack(now) {
+    clearTimeout(trackTimer);
+    var q = S.start.trackQ.trim();
+    var old = S.start.look;
+    if (old && old.q === q && old.kind !== "failed") return;   // same label, already answered
+    // A member the last scan filled in goes when the label changes; one picked by hand stays.
+    if (old && old.kind === "member" && old.member && S.start.member && S.start.member.id === old.member.id) {
+      S.start.member = null; S.start.memberQ = "";
+    }
+    if (q.length < 12) { if (old) { S.start.look = null; render(); } return; }
+    trackTimer = setTimeout(function () {
+      S.start.look = { kind: "looking", q: q }; render();
+      door("POST", "/rpc/find_bag_by_return_tracking", { p_tracking: q })
+        .then(function (res) {
+          if (S.screen !== "start" || S.start.trackQ.trim() !== q) return;   // the box changed meanwhile
+          var look = firstRow(res) || { kind: "none" };
+          look.q = q;
+          S.start.look = look;
+          if (look.kind === "member" && look.member && look.member.id) {
+            S.start.member = look.member; S.start.memberQ = look.member.email || ""; S.start.members = [];
+            S.errors = [];
+            render();
+            setTimeout(function () { var c = document.getElementById("ss-cc"); if (c && !c.value) { try { c.focus(); } catch (er) {} } }, 0);
+            return;
+          }
+          if (look.kind === "unused_code" || look.kind === "expired_code") {
+            S.start.member = null;
+            var a = document.activeElement; if (a && a.blur) a.blur();
+          }
+          render();
+        })
+        .catch(function (err) {
+          console.error("[sort-tool label lookup]", err);
+          if (S.start.trackQ.trim() === q) { S.start.look = { kind: "failed", q: q }; render(); }
+        });
+    }, now ? 0 : 500);
+  }
+  function lookBlocks() {
+    var k = S.start.look && S.start.look.kind;
+    return k === "unused_code" || k === "expired_code";
+  }
+  function viewTrackNote() {
+    var l = S.start.look;
+    if (!l) return "";
+    if (l.kind === "looking") return '<p class="ss-hint">Looking up this label…</p>';
+    if (l.kind === "member") {
+      var who = l.member ? nameOf(l.member) : "a member";
+      return '<p class="ss-hint">' + (l.code ? "Envelope code " + esc(l.code) + ". " : "") + "This is " + esc(who) + "'s bag.</p>";
+    }
+    if (l.kind === "unused_code") return '<p class="ss-hint warn">Code ' + esc(l.code) + ", not signed up yet. Set this bag aside. Once she signs up with the code, or enters it on her dashboard, scan it again and her name comes up.</p>";
+    if (l.kind === "expired_code") return '<p class="ss-hint warn">Code ' + esc(l.code) + " ran out before anyone signed up with it, so no credits are owed on it. Set this bag aside.</p>";
+    if (l.kind === "used_code_no_open_bag") return '<p class="ss-hint">Code ' + esc(l.code) + " was used, but no bag is out on it. Pick the member by name.</p>";
+    if (l.kind === "failed") return '<p class="ss-hint">Couldn\'t look up this label. Pick the member by name.</p>';
+    return '<p class="ss-hint">No bag is out with this label. Pick the member by name.</p>';
+  }
   function startBag() {
     var st = S.start, e = [];
+    if (lookBlocks()) { S.errors = ["This bag's code hasn't been used, so there's no member to sort it for. Set it aside."]; render(); return; }
     var c = st.clothing.trim() === "" ? 0 : num(st.clothing), t = st.toy.trim() === "" ? 0 : num(st.toy);
     if (!st.member) e.push("Pick the member.");
     if (!(c >= 0) || !(t >= 0) || c % 1 || t % 1) e.push("Counts must be whole numbers.");
@@ -776,13 +840,13 @@
     var st = S.start;
     return '<div class="ss-head"><h1 class="ss-h1">Sort a bag</h1><p class="ss-sub">Find the member, then count what\'s in the bag.</p></div>' +
       '<div class="ss-card">' +
-      '<div><label class="ss-lab" for="ss-track">Return label</label><input id="ss-track" class="ss-inp" type="text" data-k="trackQ" autocomplete="off" autocorrect="off" autocapitalize="characters" placeholder="Scan or type the tracking number" value="' + esc(st.trackQ) + '"></div>' +
+      '<div><label class="ss-lab" for="ss-track">Return label</label><input id="ss-track" class="ss-inp" type="text" data-k="trackQ" autocomplete="off" autocorrect="off" autocapitalize="characters" placeholder="Scan or type the tracking number" value="' + esc(st.trackQ) + '"><div data-part="track">' + viewTrackNote() + "</div></div>" +
       '<div><label class="ss-lab" for="ss-member">Member name or email <span class="ss-req">*</span></label><input id="ss-member" class="ss-inp" type="text" data-k="memberQ" autocomplete="off" autocapitalize="none" autocorrect="off" placeholder="Her name, or part of her email" value="' + esc(st.memberQ) + '">' +
       '<div data-part="members">' + viewMembers() + "</div></div>" +
       '<div class="ss-grid2"><div><label class="ss-lab" for="ss-cc">Clothing items</label><input id="ss-cc" class="ss-inp" type="text" inputmode="numeric" data-k="clothing" value="' + esc(st.clothing) + '"></div>' +
       '<div><label class="ss-lab" for="ss-tc">Toys</label><input id="ss-tc" class="ss-inp" type="text" inputmode="numeric" data-k="toy" value="' + esc(st.toy) + '"></div></div>' +
       "</div>" + errorBox() +
-      '<button type="button" class="ss-btn" data-act="start"' + (S.busy ? " disabled" : "") + ">" + (S.busy ? "Starting…" : "Start sorting") + "</button>";
+      '<button type="button" class="ss-btn" data-act="start"' + (S.busy || lookBlocks() ? " disabled" : "") + ">" + (S.busy ? "Starting…" : "Start sorting") + "</button>";
   }
   function viewMembers() {
     var st = S.start;
@@ -1180,6 +1244,7 @@
     if (S.screen === "start") {
       S.start[k] = v;
       if (k === "memberQ") { S.start.member = null; searchMembers(); }
+      if (k === "trackQ") lookupTrack(false);   // S491
       if (k === "clothing") {
         // A one-digit count moves on after a short pause (so 12 can still be typed); two digits move on at once.
         clearTimeout(S.ccTimer);
@@ -1309,7 +1374,7 @@
       case "to-close": S.screen = "close"; S.errors = []; break;
       case "back-to-items": S.screen = "sort"; S.errors = []; if (!S.item) newItem("clothing"); break;
       case "close": closeBag(); return;
-      case "another": S.start = { trackQ: "", memberQ: "", members: [], member: null, clothing: "", toy: "" }; S.close = { note: "" }; S.screen = "loading"; render(); boot(); return;
+      case "another": S.start = { trackQ: "", memberQ: "", members: [], member: null, clothing: "", toy: "", look: null }; S.close = { note: "" }; S.screen = "loading"; render(); boot(); return;
       default: return;
     }
     render();
@@ -1503,6 +1568,7 @@
         return;
       }
       if (S.screen === "start") {
+        if (k === "trackQ") lookupTrack(true);   // S491: the scanner's Enter looks the label up at once
         var to = { trackQ: "ss-member", clothing: "ss-tc" }[k];
         if (to) focusOn(to); else if (k === "toy") e.target.blur();
         return;
