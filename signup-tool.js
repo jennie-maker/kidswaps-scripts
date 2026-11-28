@@ -93,6 +93,10 @@
   var INVITE_KEY  = 'ks_invite';
   var INVITE_DAYS = 60;
   var INVITE_WAIT = 3000;   /* ms the page waits behind its loading cover */
+  /* Nov 27 (walk9): with an envelope code in play the cover waits longer, since a
+     slow code check let the invite path take over and the code was dropped. Kept
+     under the head box's stuck line. */
+  var CODE_WAIT = 5000;
   var CHECK_INVITE_URL = 'https://ajsobivqxexcniwifxzz.supabase.co/rest/v1/rpc/check_invite_code';
 
   /* ---- ENVELOPE SIGN-UP CODE (core 1B item 24, step c) -------------------
@@ -3216,8 +3220,12 @@
       if (code) {
         if (resInv && resInv.valid === true) {
           var inv = { code: code, first: resInv.first_name || 'Your friend' };
-          if (S.code) {
-            /* a good code decides the page; the invite only rides */
+          if (S.code || (sc && !resCode)) {
+            /* a good code decides the page; the invite only rides. Nov 27 (walk9):
+               the same when the code hasn't answered yet, so a slow check can never
+               send her down the invite path and drop the code. She stays on step 1
+               with the code box open and a Check button. Only a code that answered
+               bad (used, expired, unknown) falls back to the invite path. */
             S.codeInvite = inv;
             track('invite_with_code');
           } else {
@@ -3234,7 +3242,7 @@
       start();
     }
     function one() { waiting -= 1; if (waiting <= 0) settle(); }
-    var t = setTimeout(settle, INVITE_WAIT);
+    var t = setTimeout(settle, sc ? CODE_WAIT : INVITE_WAIT);
     if (code) checkInvite(code, function (res) { resInv = res; one(); });
     if (sc) checkCode(sc, function (ans) { resCode = ans; one(); });
   }
