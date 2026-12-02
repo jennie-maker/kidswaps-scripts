@@ -1607,7 +1607,7 @@ function paintCoins(s) {
   // Credits land -> reload once, and the finished dashboard is what she sees.
   // 30 seconds and nothing -> the cover lifts, the shop welcome is painted, and her coin
   // (if the plan shows it yet) carries the pack wait's late line.
-  function jjCover() {
+  function jjCover(line) {
     var ov = document.createElement('div');
     ov.id = 'ks-jjw-cover';
     ov.setAttribute('role', 'status');
@@ -1619,8 +1619,8 @@ function paintCoins(s) {
     img.alt = '';
     img.style.cssText = 'width:120px;height:auto;display:block;';
     var txt = document.createElement('div');
-    txt.textContent = PACK_WAIT_TEXT;
-    txt.style.cssText = 'font-size:16px;color:#75736E;text-align:center;padding:0 24px;';
+    txt.textContent = line || PACK_WAIT_TEXT;
+    txt.style.cssText = 'font-size:16px;color:#75736E;text-align:center;padding:0 24px;max-width:420px;';
     ov.appendChild(img);
     ov.appendChild(txt);
     (document.body || document.documentElement).appendChild(ov);
@@ -1629,7 +1629,11 @@ function paintCoins(s) {
       var i = 0;
       loop = setInterval(function () { img.src = COIN_FRAMES[PACK_LOOP[i % PACK_LOOP.length]]; i++; }, 52);
     }
-    return { remove: function () { if (loop) clearInterval(loop); if (ov.parentNode) ov.parentNode.removeChild(ov); } };
+    return {
+      remove: function () { if (loop) clearInterval(loop); if (ov.parentNode) ov.parentNode.removeChild(ov); },
+      // Dec 2: the account wait never lifts onto a wrong screen; it stops the coin and swaps the line
+      stall: function (t) { if (loop) { clearInterval(loop); loop = null; } img.src = COIN_FRAMES[0]; txt.textContent = t; }
+    };
   }
   function jjWaitRun(key) {
     console.log('[ks-dash] shop-first landing wait:', key);
@@ -1665,6 +1669,69 @@ function paintCoins(s) {
     var bcap = document.querySelector('.ksb-cap');
     if (bcap) bcap.textContent = PACK_LATE_TEXT;
     cover.remove();
+  }
+
+  // ---------- DEC 2: THE ACCOUNT WAIT (1B item 6 (c), hers Dec 1) ----------
+  // The minute after Stripe, Memberstack already has her plan but S2 hasn't written her
+  // KidSwaps row, so member-state answers with an error (or no plan) and the page showed the
+  // Designer placeholders ("The Everything Bag", empty coins; seen on walk13 and walk15).
+  // Now: the same white cover and spinning coin, a check every second, ONE reload once
+  // member-state answers with a plan. A pack or invite member then gets the credits wait
+  // on that reload, so she sees cover, then cover, never the placeholders.
+  // ⚠ Its own reload note (ks_acct_reloaded), so the credits wait can still reload after it.
+  // ⚠ Arms only when Memberstack shows an ACTIVE or TRIALING plan connection; never under ?fake=.
+  // ⚠ After 60 seconds the cover STAYS: the coin stops and her stuck line shows (Claude's draft,
+  //   approved Dec 2). Lifting it would show the placeholders, the wrong screen.
+  var ACCT_KEY = 'ks_acct_reloaded';
+  var ACCT_GIVEUP_MS = 60000;
+  var ACCT_WAIT_TEXT = 'Setting up your account';
+  var ACCT_LATE_TEXT = 'This is taking longer than it should. Try reloading the page. If it still won\u2019t load, email me at jennie@kidswaps.com.';
+  function acctHasPlan(st) { return !!(st && !st.error && st.plan && String(st.plan).trim()); }
+  function acctWaitMaybe(st) {
+    try {
+      if (_FAKE) return Promise.resolve(false);
+      if (acctHasPlan(st)) return Promise.resolve(false);
+      var last = 0;
+      try { last = Number(sessionStorage.getItem(ACCT_KEY)) || 0; } catch (x) {}
+      if (Date.now() - last < 120000) return Promise.resolve(false);
+    } catch (e) { return Promise.resolve(false); }
+    var pm = _member ? Promise.resolve(_member) : window.$memberstackDom.getCurrentMember();
+    return pm.then(function (m) {
+      var pcs = (m && m.data && m.data.planConnections) || [];
+      var live = pcs.some(function (pc) {
+        var stt = String((pc && pc.status) || '').toUpperCase();
+        var typ = String((pc && pc.type) || 'SUBSCRIPTION').toUpperCase();   // a credit pack reads ACTIVE with type ONETIME
+        return typ === 'SUBSCRIPTION' && (stt === 'ACTIVE' || stt === 'TRIALING');
+      });
+      if (!live) return false;
+      acctWaitRun();
+      return true;
+    }).catch(function () { return false; });
+  }
+  function acctWaitRun() {
+    console.log('[ks-dash] account wait: Memberstack has a plan, member-state not yet');
+    var cover = jjCover(ACCT_WAIT_TEXT);
+    var t0 = Date.now();
+    (function tick() {
+      if (Date.now() - t0 >= ACCT_GIVEUP_MS) {
+        console.log('[ks-dash] account wait gave up after', ACCT_GIVEUP_MS, 'ms');
+        cover.stall(ACCT_LATE_TEXT);
+        return;
+      }
+      setTimeout(function () {
+        var tk = window.$memberstackDom.getMemberCookie();
+        fetch(FN_URL, { method: 'POST', headers: { 'x-ms-token': tk, 'apikey': ANON, 'Authorization': 'Bearer ' + ANON } })
+          .then(function (r) { return r.json(); })
+          .then(function (st) {
+            if (acctHasPlan(st)) {
+              try { sessionStorage.setItem(ACCT_KEY, String(Date.now())); } catch (x) {}
+              console.log('[ks-dash] account ready; reloading once');
+              window.location.reload();
+            } else { tick(); }
+          })
+          .catch(function () { tick(); });
+      }, 1000);
+    })();
   }
 
   // ---------- CARDS ----------
@@ -4885,8 +4952,12 @@ function paintCloset(s) {
   })
     .then(function (res) { return res.json(); })
     .then(function (state) {
+  // Dec 2: decided BEFORE the page is revealed, so the placeholders never flash
+  return acctWaitMaybe(state).then(function (waiting) {
+if (waiting) { console.log('[ks-dash] member-state said', state); return; }
 if (state && !state.error) { applyFake(state); nameFromState(state); paint(state); paintGreeting(state); paintBagButton(state); addrBuild(); packWaitStart(); jjWaitMaybe(state); planNoteMaybe(state); kidsStepMaybe(state); codeBoxMaybe(state); }
 else { console.error('member-state error', state); neutralGreeting(); jjWaitMaybe(null); }
+  });
     })
     .catch(function (e) { console.error('member-state paint error', e); neutralGreeting(); });
 Promise.allSettled([pName, pState]).then(function () { reveal(); });
