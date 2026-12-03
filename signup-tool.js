@@ -569,6 +569,7 @@
     code: {
       attachedA: function (c) { return 'Your code ' + c + ' is attached.'; },
       attachedB: 'Your code tells us the bag inside is yours.',
+      saved:     'Your code is saved on this device, so feel free to look around first.',   /* Claude's draft, hers Dec 3 */
       change:    'Change',
       ask:       'Have a code from your envelope?',
       holder:    'Enter your code',
@@ -590,9 +591,11 @@
   };
 
   /* =========================================================================
-     STATE  —  memory only. Nothing persists. A refresh loses it, deliberately
-     (ruled: popup, our own tap-out warning, the browser's generic dialog on
-     refresh). DO NOT add sessionStorage persistence here.
+     STATE. Dec 3, HERS ("it should feel as seamless as possible for her"),
+     replacing the old memory-only rule: her answers are kept as a DRAFT in
+     sessionStorage (this browser tab only, 6 hours) so she can look around the
+     site and come back to where she was. See DRAFT below. Never the consent
+     tick, never the code or invite (they keep their own memory).
      ====================================================================== */
 
   var S = {
@@ -679,11 +682,50 @@
   };
 
 
+  /* ---- DRAFT (Dec 3, hers) ----------------------------------------------
+     Steps 1 to 5 are saved as she goes and on the way out of the page, and put
+     back when she returns to /signup in the same tab. Cleared the moment her
+     account exists (step 6) and when she comes back from Stripe. */
+  var DRAFT_KEY = 'ks_signup_draft', DRAFT_HOURS = 6;
+  function saveDraft() {
+    try {
+      if (S.step >= 6 || S.leaving) return;
+      sessionStorage.setItem(DRAFT_KEY, JSON.stringify({
+        at: Date.now(), step: S.step, path: S.path, plan: S.plan,
+        first: S.first, last: S.last, email: S.email,
+        addr: S.addr, addrCode: S.addrCode, inviteEmail: S.inviteEmail
+      }));
+    } catch (e) {}
+  }
+  function dropDraft() { try { sessionStorage.removeItem(DRAFT_KEY); } catch (e) {} }
+  function restoreDraft() {
+    var d = null;
+    try { d = JSON.parse(sessionStorage.getItem(DRAFT_KEY) || 'null'); } catch (e) { d = null; }
+    if (!d || !d.at || Date.now() - d.at > DRAFT_HOURS * 3600000) { dropDraft(); return; }
+    if (S.path) return;                                   /* an invite link already decided the page */
+    if (d.path === 'invite') return;                      /* only a live invite link starts that path */
+    if (d.path !== 'send' && d.path !== 'shop') return;
+    var pl = d.plan && PLANS[d.plan] ? d.plan : null;
+    S.path = d.path;
+    S.plan = pl;
+    S.first = d.first || ''; S.last = d.last || ''; S.email = d.email || '';
+    if (d.addr) S.addr = { line1: d.addr.line1 || '', line2: d.addr.line2 || '', city: d.addr.city || '',
+                           state: d.addr.state || '', zip: d.addr.zip || '' };
+    S.addrCode = d.addrCode || null;
+    S.inviteEmail = d.inviteEmail || '';
+    var st = Math.min(Number(d.step) || 1, 5);
+    if (!pl && st > 2) st = 2;                            /* no plan yet: back to picking one */
+    S.step = st;
+    S.dirty = true;
+    track('draft_restored', { to: st });
+  }
+
   /* ---- navigation -------------------------------------------------------- */
 
   function go(n) {
     if (n < 1 || n > MAX_STEP) return;
     S.step = n;
+    if (n >= 6) dropDraft(); else saveDraft();
     guardHistory();
     render();
     foldFit();   /* belt: the observer covers this too, but not if it is absent */
@@ -821,7 +863,7 @@
      goes back past both entries. Step 1 never warns. In-wizard Back is not
      involved; it never touches history. */
   function guardHistory() {
-    if (S.guarded || S.leaving || S.step < 2) return;
+    if (S.guarded || S.leaving || S.step < 2) return;   /* Dec 3: one entry, any step from 2 */
     if (!window.history || typeof history.pushState !== 'function') return;
     try { history.pushState({ ksGuard: 1 }, '', window.location.href); S.guarded = true; } catch (e) {}
   }
@@ -831,6 +873,10 @@
       if (!S.guarded || S.leaving) return;
       S.guarded = false;
       if (!S.step || S.step < 2) { S.leaving = true; history.back(); return; }
+      /* Dec 3, hers: before Create my account nothing is lost, so the browser's
+         Back simply goes one step back (her answers stay). Step 6 keeps the
+         warning: her account exists but isn't finished. */
+      if (S.step < 6) { go(S.step - 1); return; }
       guardHistory();
       leaveAsk();
     });
@@ -1100,6 +1146,7 @@
     t.appendChild(ch);
     box.appendChild(t);
     box.appendChild(el('p', 'ks-wz-code-s', COPY.code.attachedB));
+    box.appendChild(el('p', 'ks-wz-code-s', COPY.code.saved));
     body.appendChild(box);
   }
 
@@ -3170,8 +3217,10 @@
     ensureCss();
     buildShell();
     foldWatch();
-    armRefreshWarning();
+    /* Dec 3, hers: no refresh warning before Create my account (her answers are
+       saved), and step 6 never had one. armRefreshWarning stays unused. */
     armBackWarning();
+    window.addEventListener('pagehide', saveDraft);
 
     /* Best-effort IP, fired early so it is usually in hand before submit.
        NON-FATAL BY DESIGN — if it is blocked or slow the field stays empty
@@ -3184,7 +3233,7 @@
 
     /* THE HANDOFF IS CHECKED BEFORE THE WIZARD PAINTS. Coming back from
        Stripe there is no step to render. */
-    if (resumeEnd()) { ready(); return; }
+    if (resumeEnd()) { dropDraft(); ready(); return; }
     if (signedInAway()) return;
 
     /* S465: an invite is checked BEFORE the first paint, behind the existing
@@ -3248,6 +3297,8 @@
   }
 
   function start() {
+    restoreDraft();
+    if (S.step >= 2) guardHistory();
     render();
     track('open');
     ready();

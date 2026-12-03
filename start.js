@@ -56,6 +56,7 @@
     codeWhy:      'With your code you skip the line for your first bag, and everything we accept from your shipment is automatically credited to your account.',
     goodButton:   'Pick my plan',
     goodSent:     'Already sent it? Your credits will be waiting when you sign up.',
+    goodSaved:    'Your code is saved on this device, so feel free to look around first.',   /* Claude's draft, hers Dec 3 */
 
     unknownHeading: 'Let\u2019s find your code.',
     unknownBody:    'We couldn\u2019t find that one. Check it against the label on the front of your envelope.',
@@ -262,6 +263,7 @@
     inner.appendChild(link('ks-start-good-button', TEXT.goodButton, SIGNUP_URL));
     inner.appendChild(node('p', 'ks-start-small ks-start-why', TEXT.codeWhy));
     inner.appendChild(node('p', 'ks-start-small', TEXT.goodSent));
+    inner.appendChild(node('p', 'ks-start-small', TEXT.goodSaved));
     if (placePanel(sec) && moved) { window.scrollTo(0, 0); focusHeading(h); }
   }
 
