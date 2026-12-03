@@ -663,7 +663,7 @@
     var head = '<div class="ksb-codes-head">' +
       '<button class="ksb-linkbtn" data-act="code-pick-unprinted">Pick all not printed</button>' +
       '<button class="ksb-btn ksb-btn--go ksb-btn--print" data-act="code-print"' + (n ? "" : " disabled") + ">" +
-        (n ? "Print " + n + (n === 1 ? " label" : " labels") : "Print labels") + "</button>" +
+        (n ? "Print " + (n * 2) + " labels (" + n + (n === 1 ? " code" : " codes") + ", two each)" : "Print labels") + "</button>" +
     "</div>";
     if (!_codes.length) return head + '<p class="ksb-empty">No codes yet. Scan a return label to make one.</p>';
     return head + _codes.map(function (c) {
@@ -748,35 +748,46 @@
     return _qrLoading;
   }
 
-  /* Black squares only, a 4-square white border all round, level M. */
+  /* Black squares only, a 4-square white border all round (the quiet zone, ISO 18004).
+     Dec 3: level Q (survives about a quarter faded or scuffed; thermal fades), and the
+     size is set in WHOLE PRINTER DOTS: the MUNBYN prints 203 dots an inch, so each square
+     is exactly QR_DOTS dots wide (crisp edges, nothing rounded between dots). */
+  var QR_DPI = 203, QR_DOTS = 7;
   function qrSvg(text) {
-    var q = window.qrcode(0, "M");
+    var q = window.qrcode(0, "Q");
     q.addData(text);
     q.make();
     var n = q.getModuleCount(), p = "";
+    var dots = (n + 8) * QR_DOTS > 330 ? 6 : QR_DOTS;          // a longer link never overflows the label
+    var inch = ((n + 8) * dots / QR_DPI).toFixed(4) + "in";
     for (var y = 0; y < n; y++) for (var x = 0; x < n; x++) {
       if (q.isDark(y, x)) p += "M" + (x + 4) + " " + (y + 4) + "h1v1h-1z";
     }
-    return '<svg class="q" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + (n + 8) + " " + (n + 8) +
+    return '<svg class="q" style="width:' + inch + ";height:" + inch + '" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + (n + 8) + " " + (n + 8) +
       '" shape-rendering="crispEdges"><rect width="100%" height="100%" fill="#fff"/><path d="' + p + '" fill="#000"/></svg>';
   }
 
   /* ⚠ ONE LABEL PER PAGE, each page exactly 2 x 2 in. In the print dialog: the MUNBYN,
-     the 2 x 2 paper size, Scale 100 (never Fit to page), margins None. */
+     the 2 x 2 paper size, Scale 100 (never Fit to page), margins None, and under
+     Printer Features, Darkness 6.
+     Dec 3, hers Nov 27 and 28: the approved label (the QR, the code under it, then
+     kidswaps.com/start, black only, no instructions) and EACH CODE TWICE IN A ROW:
+     the envelope's label, then the bag's. */
   function labelsDoc(list) {
     var labels = list.map(function (c) {
-      return '<div class="l">' + qrSvg(START_URL + c.code) +
+      var one = '<div class="l">' + qrSvg(START_URL + c.code) +
         '<div class="c">' + esc(fmtCode(c.code)) + "</div>" +
-        '<div class="t">Scan to start.<br>Your bag\'s inside.</div></div>';
+        '<div class="t">kidswaps.com/start</div></div>';
+      return one + one;
     }).join("");
     return '<!doctype html><html><head><meta charset="utf-8"><title>KidSwaps code labels</title>' +
       '<link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@600;700&display=swap" rel="stylesheet">' +
       "<style>@page{size:2in 2in;margin:0}html,body{margin:0;padding:0;background:#fff}" +
-      ".l{width:2in;height:2in;box-sizing:border-box;padding:.1in .08in .09in;display:flex;flex-direction:column;align-items:center;justify-content:space-between;" +
+      ".l{width:2in;height:2in;box-sizing:border-box;padding:.06in .08in .12in;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;" +
       "break-after:page;page-break-after:always;overflow:hidden;font-family:Quicksand,Arial,sans-serif;color:#000}" +
       ".l:last-child{break-after:auto;page-break-after:auto}" +
-      ".q{width:1in;height:1in;display:block}.c{font-weight:700;font-size:20pt;letter-spacing:.04em;line-height:1}" +
-      ".t{font-weight:600;font-size:10.5pt;line-height:1.15;text-align:center}</style></head><body>" + labels + "</body></html>";
+      ".q{display:block;flex:none}.c{font-weight:700;font-size:13pt;letter-spacing:.01in;line-height:1;white-space:nowrap}" +
+      ".t{font-weight:600;font-size:9.5pt;line-height:1;margin-top:.06in;white-space:nowrap}</style></head><body>" + labels + "</body></html>";
   }
 
   function printCodes(btn) {
