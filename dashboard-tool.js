@@ -3280,7 +3280,7 @@ function paintCloset(s) {
     });
     // S442, hers: no separate Edit link; tapping a tile edits that child.
     html += '</div><div class="ks-kids-list-bottom-links">' +
-      '<button type="button" class="ks-kids-list-add" data-kids-account="add">' + (kids.length ? '+ Add another child' : '+ Add a child') + '</button>' +
+      '<button type="button" class="ks-kids-list-add" data-kids-account="add">' + (kids.length ? '+ Add another kid' : '+ Add a kid') + '</button>' +
       '</div></div>';
     list.innerHTML = html;
     accResize(list.querySelector('.ks-kids-list-add'));
@@ -4240,18 +4240,18 @@ function paintCloset(s) {
   // choices are the month ranges; each saves as its middle month, so the estimated birthday
   // sits mid-range and the database picks the same size.
   var KIDS_AGES = [
-    { unit: 'months', age: 4,  label: '3 to 6 months',   chip: '3-6 months' },
-    { unit: 'months', age: 7,  label: '6 to 9 months',   chip: '6-9 months' },
-    { unit: 'months', age: 10, label: '9 to 12 months',  chip: '9-12 months' },
-    { unit: 'months', age: 15, label: '12 to 18 months', chip: '12-18 months' },
-    { unit: 'months', age: 21, label: '18 to 24 months', chip: '18-24 months' },
-    { unit: 'years',  age: 2,  label: '2 years',  chip: '2 years' },
-    { unit: 'years',  age: 3,  label: '3 years',  chip: '3 years' },
-    { unit: 'years',  age: 4,  label: '4 years',  chip: '4 years' },
-    { unit: 'years',  age: 5,  label: '5 years',  chip: '5 years' },
-    { unit: 'years',  age: 6,  label: '6 years',  chip: '6 years' },
-    { unit: 'years',  age: 7,  label: '7 years',  chip: '7 years' },
-    { unit: 'years',  age: 8,  label: '8 years',  chip: '8 years' }
+    { unit: 'months', age: 4,  label: '3 to 6 months', short: '3-6 mo',   chip: '3-6 months' },
+    { unit: 'months', age: 7,  label: '6 to 9 months', short: '6-9 mo',   chip: '6-9 months' },
+    { unit: 'months', age: 10, label: '9 to 12 months', short: '9-12 mo',  chip: '9-12 months' },
+    { unit: 'months', age: 15, label: '12 to 18 months', short: '12-18 mo', chip: '12-18 months' },
+    { unit: 'months', age: 21, label: '18 to 24 months', short: '18-24 mo', chip: '18-24 months' },
+    { unit: 'years',  age: 2,  label: '2 years', short: '2 years',  chip: '2 years' },
+    { unit: 'years',  age: 3,  label: '3 years', short: '3 years',  chip: '3 years' },
+    { unit: 'years',  age: 4,  label: '4 years', short: '4 years',  chip: '4 years' },
+    { unit: 'years',  age: 5,  label: '5 years', short: '5 years',  chip: '5 years' },
+    { unit: 'years',  age: 6,  label: '6 years', short: '6 years',  chip: '6 years' },
+    { unit: 'years',  age: 7,  label: '7 years', short: '7 years',  chip: '7 years' },
+    { unit: 'years',  age: 8,  label: '8 years', short: '8 years',  chip: '8 years' }
   ];
   // "Other" (hers S435) opens a number box plus Months / Years, for any age outside the list.
   function kidsInList(age, unit) {
@@ -4274,7 +4274,7 @@ function paintCloset(s) {
     '#ks-kids-step *{box-sizing:border-box;}',
     '.ks-kids-step-column{max-width:480px;margin:calc(40px + env(safe-area-inset-top,0px)) auto calc(40px + env(safe-area-inset-bottom,0px));padding:30px 24px 28px;background:#1c4a91;color:#edece0;border-radius:28px;box-shadow:0 24px 60px rgba(33,27,26,0.22);display:flex;flex-direction:column;gap:22px;}',
     '@media (max-width:560px){.ks-kids-step-column{margin:calc(12px + env(safe-area-inset-top,0px)) 12px calc(24px + env(safe-area-inset-bottom,0px));padding:26px 18px 24px;}}',
-    '.ks-kids-step-remove-link{color:#f491a9;margin-top:10px;}',
+    '.ks-kids-step-remove-link{color:#edece0;margin-top:10px;font-weight:500;}',
     '.ks-kids-step-size-note{font-size:15px;margin:0;padding:0 4px;}',
     '.ks-kids-step-size-grows{font-size:14px;color:#edece0;margin:0;padding:0 4px;}',
     '.ks-kids-step-heading-wrap{position:relative;text-align:center;}',
@@ -4311,10 +4311,19 @@ function paintCloset(s) {
     '.ks-kids-step-size-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;}',
     '.ks-kids-step-size-choice{height:46px;border:2.5px solid #211b1a;background:#fff;border-radius:14px;font-family:Quicksand,sans-serif;font-size:15px;font-weight:700;color:#211b1a;box-shadow:2px 2px 0 #211b1a;cursor:pointer;padding:0;}',
     '.ks-kids-step-size-choice.is-picked{background:#eda920;}',
-    '.ks-kids-step-add-another{height:56px;border:2.5px dashed #edece0;background:transparent;border-radius:18px;font-family:Quicksand,sans-serif;font-size:17px;font-weight:700;color:#edece0;cursor:pointer;}',
+    '.ks-kids-step-add-another{height:56px;border:2.5px solid #edece0;background:transparent;border-radius:999px;font-family:Quicksand,sans-serif;font-size:17px;font-weight:700;color:#edece0;cursor:pointer;}',
     '.ks-kids-step-spacer{flex:0 0 4px;}',
     '.ks-kids-step-continue{height:58px;border:2.5px solid #211b1a;background:#e54f25;border-radius:999px;font-family:Quicksand,sans-serif;font-size:18px;font-weight:700;color:#ffffff;box-shadow:4px 4px 0 #211b1a;cursor:pointer;}',
-    '.ks-kids-step-continue:disabled{border-color:#edece0;background:transparent;color:#edece0;box-shadow:none;cursor:default;}',
+    // Dec 4, HERS: the one coloured button is always the next move. Not ready = flat, faded, no outline.
+    '.ks-kids-step-continue:disabled{border-color:#2e5ba8;background:#2e5ba8;color:#8fa6cf;box-shadow:none;cursor:default;}',
+    // Dec 4: one shape for every question (serif question, white tap buttons, gold when picked)
+    '.ks-kids-step-age-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;}',
+    '.ks-kids-step-age-grid .ks-kids-step-size-choice{font-size:14px;}',
+    '.ks-kids-step-size-grid .ks-kids-step-size-choice{font-size:14px;}',
+    '.ks-kids-step-wide{grid-column:1/-1;}',
+    '.ks-kids-step-choice-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;}',
+    '.ks-kids-step-choice-grid .ks-kids-step-wide{height:50px;font-size:16px;}',
+    '.ks-kids-step-choice.is-picked,.ks-kids-step-size-choice.is-picked{background:#eda920;}',
     '.ks-kids-step-error{color:#f491a9;font-size:14px;font-weight:700;text-align:center;margin:0;}',
     // S469: Back (top left of the sheet) and the pencils beside answers on the tag
     '.ks-kids-step-back{align-self:flex-start;display:inline-flex;align-items:center;gap:6px;margin:-8px 0 -10px;padding:4px 0;background:none;border:0;cursor:pointer;font-family:Quicksand,sans-serif;font-size:15px;font-weight:700;color:#edece0;}',
@@ -4420,13 +4429,14 @@ function paintCloset(s) {
   function kidsChipsHtml(c, pens) {
     var out = '';
     var gp = pens ? kidsPencil('gender', 'Change this answer') : '';
-    var ap = pens ? kidsPencil('age', 'Change the age or size') : '';
+    var ap = pens ? kidsPencil('age', 'Change the age') : '';
+    var sp = pens ? kidsPencil('size', 'Change the size') : '';
     if (c.gender === 'girl') out += '<span class="ks-kids-step-chip ks-kids-step-chip--first">Girl' + gp + '</span>';
     if (c.gender === 'boy')  out += '<span class="ks-kids-step-chip ks-kids-step-chip--first">Boy' + gp + '</span>';
     // Under 2 the size chip already says the range (6-9M etc.), so that age chip is dropped
     var sameAsSize = c.unit === 'months' && !c.byHand && [7, 10, 15, 21].indexOf(c.age) !== -1;
     if (c.age !== null && c.unit && !sameAsSize) out += '<span class="ks-kids-step-chip ks-kids-step-chip--age">' + kidsEsc(kidsAgeLabel(c.age, c.unit)) + ap + '</span>';
-    (c.sizes || []).forEach(function (sz) { out += '<span class="ks-kids-step-chip ks-kids-step-chip--size">Size ' + kidsEsc(kidsSizeLabel(sz)) + ap + '</span>'; });
+    (c.sizes || []).forEach(function (sz) { out += '<span class="ks-kids-step-chip ks-kids-step-chip--size">Size ' + kidsEsc(kidsSizeLabel(sz)) + sp + '</span>'; });
     return out ? '<div class="ks-kids-step-chips">' + out + '</div>' : '';
   }
 
@@ -4484,112 +4494,128 @@ function paintCloset(s) {
   }
 
   function kidsRender() {
+    // Dec 4, HERS: every question has ONE shape (serif question, white tap buttons, gold when
+    // picked), the tag on top is the summary that fills in as she answers, and the one coloured
+    // button on each screen is always the next move. Continue only moves between questions;
+    // the last screen says Done. Mockups in the Dec 4 chat.
     var k = _kids; if (!k) return;
     var c = k.cur;
+    var nm = kidsEsc(kidsCap(c.name));
     var star = '<svg class="ks-kids-step-heading-star" width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1 L14.6 9.4 L23 12 L14.6 14.6 L12 23 L9.4 14.6 L1 12 L9.4 9.4 Z" fill="#f491a9"></path></svg>';
-    var html = '<div class="ks-kids-step-column">' +
-      '<div class="ks-kids-step-heading-wrap">' + star +
+    var heading = '<div class="ks-kids-step-heading-wrap">' + star +
       '<h1 class="ks-kids-step-heading" id="ks-kids-step-heading">Tell us about your kids</h1></div>';
-    // S469 HERS: Back, on the questions after the name (name -> gender -> age).
-    if (k.stage === 'gender' || k.stage === 'age') {
-      html = '<div class="ks-kids-step-column">' +
-        '<button type="button" class="ks-kids-step-back" data-kids-step="goto" data-kids-value="' + (k.stage === 'age' ? 'gender' : 'name') + '">' +
+    var html = '<div class="ks-kids-step-column">';
+    var BACK = { gender: 'name', age: 'gender', size: 'age' };
+    if (BACK[k.stage]) {
+      html += '<button type="button" class="ks-kids-step-back" data-kids-step="goto" data-kids-value="' + BACK[k.stage] + '">' +
         '<svg width="14" height="14" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><path d="M10 6H2M5 3L2 6l3 3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></svg>Back</button>' +
-        html.slice('<div class="ks-kids-step-column">'.length);
+        '<h1 class="ks-kids-step-heading" id="ks-kids-step-heading" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Tell us about your kids</h1>';
+    } else {
+      html += heading;
     }
 
     if (k.stage === 'done') {
       html += '<div class="ks-kids-step-saved-list">';
       k.saved.forEach(function (sc, i) { html += kidsNameTagHtml(sc, { editIndex: i }); });
       html += '</div>' +
-        '<button type="button" class="ks-kids-step-add-another" data-kids-step="add-another">+ Add another child</button>' +
         '<div class="ks-kids-step-spacer"></div>' +
+        '<button type="button" class="ks-kids-step-add-another" data-kids-step="add-another">+ Add another kid</button>' +
         (k.error ? '<p class="ks-kids-step-error" role="alert">' + kidsEsc(k.error) + '</p>' : '') +
-        '<button type="button" class="ks-kids-step-continue" data-kids-step="finish"' + (k.busy ? ' disabled' : '') + '>' + (k.entry ? 'Done' : 'Continue') + '</button>';
-    } else {
-      var canGo = false;
-      var editing = k.stage === 'edit';   // S436: the edit form, every answer on one screen
-      if (k.stage === 'name' || editing) {
-        html += '<div class="ks-kids-step-name-tag">' +
-          '<div class="ks-kids-step-name-tag-top">Hello!<span>' + (editing ? 'MY NAME IS' : 'MY CHILD\'S NAME IS') + '</span></div>' +
-          '<div class="ks-kids-step-name-tag-body">' +
-          '<input id="ks-kids-step-name-box" class="ks-kids-step-name-on-tag" type="text" maxlength="40" autocomplete="off" autocapitalize="words" enterkeyhint="next" placeholder="Name" aria-label="Your child\'s first name" value="' + kidsEsc(c.name) + '">' +
-          '</div></div>' +
-          (editing ? '' : '<p class="ks-kids-step-tag-hint">Write your child\'s first name on the tag.</p>');
-        // ⚠ The tag says MY CHILD'S NAME IS while she types, then MY NAME IS once it's filled
-        //   (hers S435: she must never put her own name here).
-        canGo = !!c.name.trim();
-      } else {
-        html += kidsNameTagHtml(c, { tappable: true });
-      }
-      if (k.stage === 'gender' || editing) {
-        html += '<div class="ks-kids-step-question">' +
-          '<div class="ks-kids-step-question-text">' + kidsEsc(kidsCap(c.name)) + ' is a…</div>' +
-          '<div class="ks-kids-step-choice-row">' +
-          '<button type="button" class="ks-kids-step-choice' + (c.gender === 'girl' ? ' is-picked' : '') + '" data-kids-step="gender" data-kids-value="girl">Girl</button>' +
-          '<button type="button" class="ks-kids-step-choice' + (c.gender === 'boy' ? ' is-picked' : '') + '" data-kids-step="gender" data-kids-value="boy">Boy</button>' +
-          '</div>' +
-          '<button type="button" class="ks-kids-step-small-link' + (c.gender === 'not_said' ? ' is-picked' : '') + '" data-kids-step="gender" data-kids-value="not_said">I\'d rather not say</button>' +
-          '</div>';
-        canGo = !!c.gender;
-      }
-      if (k.stage === 'age' || editing) {
-        var who = c.gender === 'girl' ? 'she wears' : (c.gender === 'boy' ? 'he wears' : kidsEsc(kidsCap(c.name)) + ' wears');
-        html += '<div class="ks-kids-step-question">' +
-          '<label for="ks-kids-step-age-picker" class="ks-kids-step-question-text">How old is ' + kidsEsc(kidsCap(c.name)) + '?</label>' +
-          '<select id="ks-kids-step-age-picker" class="ks-kids-step-age-picker">' + kidsAgeOptionsHtml(c) + '</select>';
-        if (c.other) {
-          html += '<div class="ks-kids-step-choice-row">' +
-            '<input id="ks-kids-step-other-age" class="ks-kids-step-text-box" type="text" inputmode="numeric" maxlength="2" placeholder="Age" aria-label="Age" style="flex:1" value="' + (c.age === null ? '' : c.age) + '">' +
-            '<button type="button" class="ks-kids-step-choice' + (c.unit === 'months' ? ' is-picked' : '') + '" data-kids-step="other-unit" data-kids-value="months">Months</button>' +
-            '<button type="button" class="ks-kids-step-choice' + (c.unit === 'years' ? ' is-picked' : '') + '" data-kids-step="other-unit" data-kids-value="years">Years</button>' +
-            '</div>';
-        }
-        var mo = kidsMonthsOf(c);
-        var nm = kidsEsc(kidsCap(c.name));
-        var sug = mo === null ? '' : kidsSizeForMonths(mo);
-        var showGrid = k.sizeOpen;
-        if (mo !== null) {
-          if (c.byHand && c.sizes.length) {
-            html += '<div class="ks-kids-step-size-line"><span>' + nm + ' wears ' + kidsEsc(kidsSizesWords(c.sizes)) + '.</span>' +
-              '<button type="button" class="ks-kids-step-size-change" data-kids-step="size-open">' + (k.sizeOpen ? 'Done' : 'Change') + '</button></div>' +
-              '<p class="ks-kids-step-size-note">You can select two sizes if you want.</p>';
-          } else if (sug) {
-            html += '<div class="ks-kids-step-size-line"><span>We think ' + who + ' <b>' + kidsEsc(kidsSizePhrase(sug)) + '</b>.</span>' +
-              '<button type="button" class="ks-kids-step-size-change" data-kids-step="size-open">' + (k.sizeOpen ? 'Done' : 'Change') + '</button></div>' +
-              // S469 HERS: always shown, so she knows before she taps Change
-              '<p class="ks-kids-step-size-note">You can select two sizes if you want.</p>';
-          } else {
-            // Past the closet's sizes by age (or under 3 months): the sizes show straight away
-            showGrid = true;
-            var pr = c.gender === 'girl' ? 'she' : (c.gender === 'boy' ? 'he' : nm);
-            html += '<p class="ks-kids-step-size-note">' + (mo < 3
-              ? 'Our closet currently starts at 6-9M. Pick the size ' + pr + ' wears. You can select two sizes if you want.'
-              : 'Our closet currently goes up to size 7. Pick the size ' + pr + ' wears. You can select two sizes if you want.') + '</p>';
-          }
-        }
-        if (mo !== null && showGrid) {
-          html += '<div class="ks-kids-step-size-grid" role="group" aria-label="Sizes">';
-          KIDS_SIZES.forEach(function (sz) {
-            var on = c.sizes.indexOf(sz.value) !== -1;
-            html += '<button type="button" class="ks-kids-step-size-choice' + (on ? ' is-picked' : '') + '" aria-pressed="' + on + '" data-kids-step="size" data-kids-value="' + kidsEsc(sz.value) + '">' + kidsEsc(sz.label) + '</button>';
-          });
-          html += '</div>';
-          if (c.byHand && c.sizes.length) {
-            html += '<p class="ks-kids-step-size-grows">' + (c.gender === 'girl' ? 'Her sizes move up as she grows.'
-              : (c.gender === 'boy' ? 'His sizes move up as he grows.' : 'Sizes move up as ' + nm + ' grows.')) + '</p>';
-          }
-        }
-        html += '</div>';
-        canGo = kidsMonthsOf(c) !== null && !k.busy;
-      }
-      if (editing) canGo = kidsEditReady(c) && !k.busy;
-      html += '<div class="ks-kids-step-spacer"></div>' +
-        (k.error ? '<p class="ks-kids-step-error" role="alert">' + kidsEsc(k.error) + '</p>' : '') +
-        '<button type="button" class="ks-kids-step-continue" data-kids-step="continue"' + (canGo ? '' : ' disabled') + '>' + (k.busy ? 'Saving…' : (editing ? 'Save' : 'Continue')) + '</button>' +
-        ((k.saved.length || k.entry) && !k.busy ? '<button type="button" class="ks-kids-step-small-link" data-kids-step="back-to-list">Cancel</button>' : '') +
-        (editing && c.replaces && !k.busy ? '<button type="button" class="ks-kids-step-small-link ks-kids-step-remove-link" data-kids-step="remove-child">Remove ' + kidsEsc(kidsCap(c.name || 'this child')) + '</button>' : '');
+        '<button type="button" class="ks-kids-step-continue" data-kids-step="finish"' + (k.busy ? ' disabled' : '') + '>Done</button>';
+      html += '</div>';
+      k.el.innerHTML = html;
+      kidsWire();
+      return;
     }
+
+    var editing = k.stage === 'edit';   // S436: the edit form, every answer on one screen
+    var canGo = false;
+
+    // THE TAG, the summary on top. While she types the name it fills in live (#ks-kids-step-tag-live).
+    if (k.stage === 'name' || editing) {
+      html += '<div class="ks-kids-step-name-tag">' +
+        '<div class="ks-kids-step-name-tag-top">Hello!<span>MY NAME IS</span></div>' +
+        '<div class="ks-kids-step-name-tag-body"><div class="ks-kids-step-name-tag-name" id="ks-kids-step-tag-live">' + nm + '</div>' +
+        (editing ? kidsChipsHtml(c, false) : '') + '</div></div>';
+    } else {
+      html += kidsNameTagHtml(c, { tappable: true });
+    }
+
+    function q(text, forId) {
+      return forId ? '<label for="' + forId + '" class="ks-kids-step-question-text">' + text + '</label>'
+                   : '<div class="ks-kids-step-question-text">' + text + '</div>';
+    }
+
+    if (k.stage === 'name' || editing) {
+      // ⚠ hers S435: she must never put her own name here, so the question says "your child's".
+      html += '<div class="ks-kids-step-question">' + q('What’s your child’s first name?', 'ks-kids-step-name-box') +
+        '<input id="ks-kids-step-name-box" class="ks-kids-step-text-box" type="text" maxlength="40" autocomplete="off" autocapitalize="words" enterkeyhint="next" placeholder="First name" value="' + kidsEsc(c.name) + '">' +
+        '</div>';
+      canGo = !!c.name.trim();
+    }
+    if (k.stage === 'gender' || editing) {
+      var gb = function (v, label, wide) {
+        return '<button type="button" class="ks-kids-step-choice' + (wide ? ' ks-kids-step-wide' : '') + (c.gender === v ? ' is-picked' : '') +
+          '" aria-pressed="' + (c.gender === v) + '" data-kids-step="gender" data-kids-value="' + v + '">' + label + '</button>';
+      };
+      html += '<div class="ks-kids-step-question">' + q((nm || 'Your child') + ' is a…') +
+        '<div class="ks-kids-step-choice-grid" role="group">' + gb('girl', 'Girl') + gb('boy', 'Boy') + gb('not_said', 'I\'d rather not say', true) + '</div>' +
+        '</div>';
+      canGo = !!c.gender;
+    }
+    if (k.stage === 'age' || editing) {
+      html += '<div class="ks-kids-step-question">' + q('How old is ' + (nm || 'your child') + '?') +
+        '<div class="ks-kids-step-age-grid" role="group">';
+      KIDS_AGES.forEach(function (a) {
+        var on = !c.other && c.unit === a.unit && c.age === a.age;
+        html += '<button type="button" class="ks-kids-step-size-choice' + (on ? ' is-picked' : '') + '" aria-pressed="' + on + '" aria-label="' + a.label + '" data-kids-step="age" data-kids-value="' + a.unit + ':' + a.age + '">' + a.short + '</button>';
+      });
+      html += '<button type="button" class="ks-kids-step-size-choice ks-kids-step-wide' + (c.other ? ' is-picked' : '') + '" aria-pressed="' + !!c.other + '" data-kids-step="age" data-kids-value="other">Other age</button>' +
+        '</div>';
+      if (c.other) {
+        html += '<div class="ks-kids-step-choice-row">' +
+          '<input id="ks-kids-step-other-age" class="ks-kids-step-text-box" type="text" inputmode="numeric" maxlength="2" placeholder="Age" aria-label="Age" style="flex:1" value="' + (c.age === null ? '' : c.age) + '">' +
+          '<button type="button" class="ks-kids-step-choice' + (c.unit === 'months' ? ' is-picked' : '') + '" data-kids-step="other-unit" data-kids-value="months">Months</button>' +
+          '<button type="button" class="ks-kids-step-choice' + (c.unit === 'years' ? ' is-picked' : '') + '" data-kids-step="other-unit" data-kids-value="years">Years</button>' +
+          '</div>';
+      }
+      html += '</div>';
+      canGo = kidsMonthsOf(c) !== null;
+    }
+    if (k.stage === 'size' || (editing && kidsMonthsOf(c) !== null)) {
+      var mo = kidsMonthsOf(c);
+      var sug = mo === null ? '' : kidsSizeForMonths(mo);
+      var poss = c.gender === 'girl' ? 'her' : (c.gender === 'boy' ? 'his' : (nm ? nm + '’s' : 'the'));
+      var note = '';
+      if (mo !== null && !sug) {
+        // hers: the closet's range, verbatim
+        note = mo < 3 ? 'Our closet currently starts at 6-9M.' : 'Our closet currently goes up to size 7.';
+      } else if (sug && !c.byHand) {
+        note = 'We picked ' + kidsEsc(kidsSizeLabel(sug)) + ' from ' + poss + ' age.';   // Claude's, hers Dec 4
+      }
+      html += '<div class="ks-kids-step-question">' + q('Pick one or two sizes for ' + (nm || 'your child')) +   // hers Dec 4
+        (note ? '<p class="ks-kids-step-size-note">' + note + '</p>' : '') +
+        '<div class="ks-kids-step-size-grid" role="group" aria-label="Sizes">';
+      KIDS_SIZES.forEach(function (sz) {
+        var on = c.sizes.indexOf(sz.value) !== -1;
+        html += '<button type="button" class="ks-kids-step-size-choice' + (on ? ' is-picked' : '') + '" aria-pressed="' + on + '" data-kids-step="size" data-kids-value="' + kidsEsc(sz.value) + '">' + kidsEsc(sz.label) + '</button>';
+      });
+      html += '</div>';
+      if (c.byHand && c.sizes.length) {
+        html += '<p class="ks-kids-step-size-grows">' + (c.gender === 'girl' ? 'Her sizes move up as she grows.'
+          : (c.gender === 'boy' ? 'His sizes move up as he grows.' : 'Sizes move up as ' + nm + ' grows.')) + '</p>';
+      }
+      html += '</div>';
+      if (k.stage === 'size') canGo = mo !== null;
+    }
+    if (editing) canGo = kidsEditReady(c);
+    if (k.busy) canGo = false;
+
+    html += '<div class="ks-kids-step-spacer"></div>' +
+      (k.error ? '<p class="ks-kids-step-error" role="alert">' + kidsEsc(k.error) + '</p>' : '') +
+      '<button type="button" class="ks-kids-step-continue" data-kids-step="continue"' + (canGo ? '' : ' disabled') + '>' + (k.busy ? 'Saving…' : (editing ? 'Save' : 'Continue')) + '</button>' +
+      ((k.saved.length || k.entry) && !k.busy ? '<button type="button" class="ks-kids-step-small-link" data-kids-step="back-to-list">Cancel</button>' : '') +
+      (editing && c.replaces && !k.busy ? '<button type="button" class="ks-kids-step-small-link ks-kids-step-remove-link" data-kids-step="remove-child">Remove ' + kidsEsc(kidsCap(c.name || 'this child')) + '</button>' : '');
     html += '</div>';
     k.el.innerHTML = html;
     kidsWire();
@@ -4601,6 +4627,8 @@ function paintCloset(s) {
     if (box) {
       box.addEventListener('input', function () {
         k.cur.name = box.value;
+        var live = k.el.querySelector('#ks-kids-step-tag-live');
+        if (live) live.textContent = kidsCap(box.value);
         var go = k.el.querySelector('[data-kids-step="continue"]');
         if (go) go.disabled = k.stage === 'edit' ? !kidsEditReady(k.cur) : !box.value.trim();
       });
@@ -4608,25 +4636,6 @@ function paintCloset(s) {
         if (ev.key === 'Enter') { ev.preventDefault(); kidsContinue(); }
       });
       if (k.stage === 'name') setTimeout(function () { try { box.focus(); } catch (e) {} }, 50);
-    }
-    var age = k.el.querySelector('#ks-kids-step-age-picker');
-    if (age) {
-      age.addEventListener('change', function () {
-        var v = age.value;
-        if (v === 'other') {
-          k.cur.other = true; k.cur.age = null; k.cur.unit = ''; kidsRefreshSize(k.cur);
-          k.error = ''; kidsRender();
-          var ob = k.el.querySelector('#ks-kids-step-other-age'); if (ob) ob.focus();
-          return;
-        }
-        k.cur.other = false;
-        if (!v) { k.cur.age = null; k.cur.unit = ''; kidsRefreshSize(k.cur); kidsRender(); return; }
-        var p = v.split(':');
-        k.cur.unit = p[0]; k.cur.age = parseInt(p[1], 10);
-        kidsRefreshSize(k.cur);
-        k.error = '';
-        kidsRender();
-      });
     }
     var ob = k.el.querySelector('#ks-kids-step-other-age');
     if (ob) {
@@ -4667,6 +4676,9 @@ function paintCloset(s) {
     } else if (k.stage === 'gender') {
       if (c.gender) kidsGo('age');
     } else if (k.stage === 'age') {
+      if (kidsMonthsOf(c) === null) return;
+      kidsGo('size');
+    } else if (k.stage === 'size') {
       if (kidsMonthsOf(c) === null) return;
       kidsSave();
     } else if (k.stage === 'edit') {
@@ -4763,11 +4775,18 @@ function paintCloset(s) {
     var val = t.getAttribute('data-kids-value');
     if (act === 'continue') { ev.preventDefault(); kidsContinue(); }
     else if (act === 'change-name') { kidsGo('name'); }
-    else if (act === 'goto') { ev.preventDefault(); if (val === 'name' || val === 'gender' || val === 'age') kidsGo(val); }
+    else if (act === 'goto') { ev.preventDefault(); if (val === 'name' || val === 'gender' || val === 'age' || val === 'size') kidsGo(val); }
     else if (act === 'gender') {
       ev.preventDefault();
-      k.cur.gender = val; kidsRender();
-      setTimeout(function () { if (_kids && _kids.stage === 'gender') kidsGo('age'); }, 350);
+      k.cur.gender = val; kidsRender();   // Dec 4: a tap picks; Continue moves on
+    }
+    else if (act === 'age') {
+      ev.preventDefault();
+      var ac = k.cur;
+      if (val === 'other') { ac.other = true; ac.age = null; ac.unit = ''; }
+      else { var ap2 = val.split(':'); ac.other = false; ac.unit = ap2[0]; ac.age = parseInt(ap2[1], 10); }
+      kidsRefreshSize(ac); k.error = ''; kidsRender();
+      if (val === 'other') { var ob2 = k.el.querySelector('#ks-kids-step-other-age'); if (ob2) ob2.focus(); }
     }
     else if (act === 'other-unit') {
       ev.preventDefault();
@@ -4777,13 +4796,12 @@ function paintCloset(s) {
     else if (act === 'size') {
       ev.preventDefault();
       var cc = k.cur;
-      if (!cc.byHand) { cc.sizes = []; cc.byHand = true; }
+      if (!cc.byHand) cc.byHand = true;   // Dec 4: our pick stays; she adds a second or swaps it
       var at = cc.sizes.indexOf(val);
       if (at !== -1) cc.sizes.splice(at, 1);
       else { cc.sizes.push(val); if (cc.sizes.length > 2) cc.sizes.shift(); }
       cc.sizes.sort(function (a, b) { return kidsSizeIndex(a) - kidsSizeIndex(b); });
       if (!cc.sizes.length) { cc.byHand = false; kidsRefreshSize(cc); }
-      k.sizeOpen = true;   // stays open so a second size is one more tap; Done closes it
       kidsRender();
     }
     else if (act === 'add-another') { ev.preventDefault(); k.cur = kidsBlank(); kidsGo('name'); }
