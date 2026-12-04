@@ -639,6 +639,9 @@ function cycleLineString(s) {
     var reset = cyc.cycle_reset ? fmtDate(cyc.cycle_reset) : '';
     // S393 HER RULING: say WHAT resets. No year - it is always within the month.
     reset = reset.replace(/,\s*\d{4}$/, '');
+    // Dec 3, hers Nov 25 (1B item 6 b): "25." never sits alone on a line; the month and
+    // day are joined by a no-break space.
+    reset = reset.replace(/\s+(\d{1,2})$/, '\u00A0$1');
     return reset ? ('Your swaps reset ' + reset + '.') : '';
   }
 
@@ -1294,10 +1297,12 @@ label.textContent = 'Credit Bank';   // hers S406
     bankArmPop(wrap);
     bankArmPack(wrap);
     if (_codeWrap) codeReseat();   // Nov 27 (d2): the envelope code box lives inside this card
-    var seen = bankSeenGet(), from;
+    var from;
+    // Dec 3, hers Nov 25 (1B item 6 a): the bowl pours the WHOLE pile on every page load,
+    // new coins or not. (Before: only coins she hadn't seen fell, counted per browser in
+    // ks_bank_seen, which still gets written but no longer decides anything.)
     if (opts.still) from = info.coins;
-    else if (seen === null) from = 0;                 // first visit: the full pour
-    else from = Math.min(seen, info.coins);           // only the new coins fall
+    else from = 0;
     // S407: when coins will fall, "seen" is written only as they start falling, so a member who
     // opens the dashboard in a background tab or leaves early still gets her pour next time.
     var willPour = bankPile(wrap, info, from, opts.still ? null : function () { bankSeenSet(info.coins); });
@@ -1624,7 +1629,7 @@ function paintCoins(s) {
     ov.appendChild(img);
     ov.appendChild(txt);
     (document.body || document.documentElement).appendChild(ov);
-    var loop = null;
+    var loop = null, sub = null;
     if (!COIN_REDUCE) {
       var i = 0;
       loop = setInterval(function () { img.src = COIN_FRAMES[PACK_LOOP[i % PACK_LOOP.length]]; i++; }, 52);
@@ -1632,7 +1637,17 @@ function paintCoins(s) {
     return {
       remove: function () { if (loop) clearInterval(loop); if (ov.parentNode) ov.parentNode.removeChild(ov); },
       // Dec 2: the account wait never lifts onto a wrong screen; it stops the coin and swaps the line
-      stall: function (t) { if (loop) { clearInterval(loop); loop = null; } img.src = COIN_FRAMES[0]; txt.textContent = t; }
+      stall: function (t) { if (loop) { clearInterval(loop); loop = null; } img.src = COIN_FRAMES[0]; txt.textContent = t; if (sub) sub.style.display = 'none'; },
+      // Dec 3, hers: a quieter second line under the first, for a wait that runs long
+      note: function (t) {
+        if (!sub) {
+          sub = document.createElement('div');
+          sub.style.cssText = 'font-size:14px;color:#75736E;text-align:center;padding:0 24px;max-width:420px;margin-top:-8px;opacity:0;transition:opacity 400ms ease;';
+          ov.appendChild(sub);
+        }
+        sub.textContent = t;
+        setTimeout(function () { sub.style.opacity = '1'; }, 20);
+      }
     };
   }
   function jjWaitRun(key) {
@@ -1685,6 +1700,8 @@ function paintCoins(s) {
   var ACCT_KEY = 'ks_acct_reloaded';
   var ACCT_GIVEUP_MS = 60000;
   var ACCT_WAIT_TEXT = 'Setting up your account';
+  var ACCT_SOON_TEXT = 'Almost there. This can take up to a minute.';   // hers Dec 3, shows after 10 seconds
+  var ACCT_SOON_MS = 10000;
   var ACCT_LATE_TEXT = 'This is taking longer than it should. Try reloading the page. If it still won\u2019t load, email me at jennie@kidswaps.com.';
   function acctHasPlan(st) { return !!(st && !st.error && st.plan && String(st.plan).trim()); }
   function acctWaitMaybe(st) {
@@ -1712,6 +1729,7 @@ function paintCoins(s) {
     console.log('[ks-dash] account wait: Memberstack has a plan, member-state not yet');
     var cover = jjCover(ACCT_WAIT_TEXT);
     var t0 = Date.now();
+    setTimeout(function () { if (Date.now() - t0 < ACCT_GIVEUP_MS) cover.note(ACCT_SOON_TEXT); }, ACCT_SOON_MS);
     (function tick() {
       if (Date.now() - t0 >= ACCT_GIVEUP_MS) {
         console.log('[ks-dash] account wait gave up after', ACCT_GIVEUP_MS, 'ms');
