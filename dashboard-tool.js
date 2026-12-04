@@ -4275,8 +4275,8 @@ function paintCloset(s) {
     '.ks-kids-step-column{max-width:480px;margin:calc(40px + env(safe-area-inset-top,0px)) auto calc(40px + env(safe-area-inset-bottom,0px));padding:30px 24px 28px;background:#1c4a91;color:#edece0;border-radius:28px;box-shadow:0 24px 60px rgba(33,27,26,0.22);display:flex;flex-direction:column;gap:22px;}',
     '@media (max-width:560px){.ks-kids-step-column{margin:calc(12px + env(safe-area-inset-top,0px)) 12px calc(24px + env(safe-area-inset-bottom,0px));padding:26px 18px 24px;}}',
     '.ks-kids-step-remove-link{color:#edece0;margin-top:10px;font-weight:500;}',
-    '.ks-kids-step-size-note{font-size:15px;margin:0;padding:0 4px;}',
-    '.ks-kids-step-size-grows{font-size:14px;color:#edece0;margin:0;padding:0 4px;}',
+    '.ks-kids-step-size-note{font-size:17px;margin:0;padding:0 4px;}',
+    '.ks-kids-step-size-grows{font-size:16px;color:#edece0;margin:0;padding:0 4px;}',
     '.ks-kids-step-heading-wrap{position:relative;text-align:center;}',
     '.ks-kids-step-heading-star{position:absolute;top:-6px;right:18px;}',
     '.ks-kids-step-heading{margin:0;font-family:"Instrument Serif",serif;font-weight:400;font-size:40px;line-height:1.05;}',
@@ -4289,7 +4289,7 @@ function paintCloset(s) {
     '.ks-kids-step-name-on-tag{width:100%;border:0;border-bottom:2.5px dashed #b9b5aa;background:transparent;outline:none;padding:0 0 4px;font-family:"Instrument Serif",serif;font-size:48px;line-height:1.1;color:#211b1a;border-radius:0;-webkit-appearance:none;appearance:none;}',
     '.ks-kids-step-name-on-tag::placeholder{color:#b9b5aa;}',
     '.ks-kids-step-name-on-tag:focus{border-bottom-color:#211b1a;}',
-    '.ks-kids-step-tag-hint{text-align:center;font-size:15px;color:#edece0;margin:0;}',
+    '.ks-kids-step-tag-hint{text-align:center;font-size:17px;color:#edece0;margin:0;}',
     '.ks-kids-step-name-tag-name{padding-right:36px;font-family:"Instrument Serif",serif;font-size:48px;line-height:1;word-break:break-word;}',
     '.ks-kids-step-chips{display:flex;gap:8px;flex-wrap:wrap;}',
     '.ks-kids-step-chip{padding:6px 12px;border-radius:999px;font-size:14px;font-weight:700;}',
@@ -4304,7 +4304,7 @@ function paintCloset(s) {
     '.ks-kids-step-choice-row{display:flex;gap:12px;}',
     '.ks-kids-step-choice{flex:1;height:58px;border:2.5px solid #211b1a;background:#fff;border-radius:18px;font-family:Quicksand,sans-serif;font-size:18px;font-weight:700;color:#211b1a;box-shadow:3px 3px 0 #211b1a;cursor:pointer;}',
     '.ks-kids-step-choice.is-picked{background:#eda920;}',
-    '.ks-kids-step-small-link{align-self:center;font-size:13px;font-weight:700;color:#edece0;margin-top:4px;background:none;border:0;padding:4px;text-decoration:none;cursor:pointer;font-family:Quicksand,sans-serif;}',
+    '.ks-kids-step-small-link{align-self:center;font-size:15px;font-weight:700;color:#edece0;margin-top:4px;background:none;border:0;padding:4px;text-decoration:none;cursor:pointer;font-family:Quicksand,sans-serif;}',
     '.ks-kids-step-small-link.is-picked{font-weight:700;color:#eda920;}',
     '.ks-kids-step-size-line{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:15px;padding:2px 4px;}',
     '.ks-kids-step-size-change{font-weight:700;color:#eda920;background:none;border:0;padding:0;text-decoration:none;cursor:pointer;font-family:Quicksand,sans-serif;font-size:15px;}',
@@ -4324,13 +4324,14 @@ function paintCloset(s) {
     '.ks-kids-step-choice-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;}',
     '.ks-kids-step-choice-grid .ks-kids-step-wide{height:50px;font-size:16px;}',
     '.ks-kids-step-choice.is-picked,.ks-kids-step-size-choice.is-picked{background:#eda920;}',
-    '.ks-kids-step-error{color:#f491a9;font-size:14px;font-weight:700;text-align:center;margin:0;}',
+    '.ks-kids-step-error{color:#f491a9;font-size:16px;font-weight:700;text-align:center;margin:0;}',
     // S469: Back (top left of the sheet) and the pencils beside answers on the tag
     '.ks-kids-step-back{align-self:flex-start;display:inline-flex;align-items:center;gap:6px;margin:-8px 0 -10px;padding:4px 0;background:none;border:0;cursor:pointer;font-family:Quicksand,sans-serif;font-size:15px;font-weight:700;color:#edece0;}',
     '.ks-kids-step-pencil{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;margin-left:2px;padding:0;background:none;border:0;cursor:pointer;color:#1c4a91;vertical-align:middle;}',
     '.ks-kids-step-chip .ks-kids-step-pencil{width:18px;height:18px;margin:0 -4px 0 2px;color:inherit;}',
     '.ks-kids-step-chip{display:inline-flex;align-items:center;}',
     '#ks-kids-step :focus-visible{outline:2px solid #eda920;outline-offset:2px;}',
+    '#ks-kids-step .ks-kids-step-name-on-tag:focus-visible{outline:none;}',   // hers Dec 4: no ring; the dashed line darkens instead
     '.ks-kids-step-saved-list{display:flex;flex-direction:column;gap:22px;}'
   ].join('');
 
@@ -4435,7 +4436,7 @@ function paintCloset(s) {
     if (c.gender === 'boy')  out += '<span class="ks-kids-step-chip ks-kids-step-chip--first">Boy' + gp + '</span>';
     // Under 2 the size chip already says the range (6-9M etc.), so that age chip is dropped
     var sameAsSize = c.unit === 'months' && !c.byHand && [7, 10, 15, 21].indexOf(c.age) !== -1;
-    if (c.age !== null && c.unit && !sameAsSize) out += '<span class="ks-kids-step-chip ks-kids-step-chip--age">' + kidsEsc(kidsAgeLabel(c.age, c.unit)) + ap + '</span>';
+    void sameAsSize; void ap;   // Dec 4: no age chip, sizes only
     (c.sizes || []).forEach(function (sz) { out += '<span class="ks-kids-step-chip ks-kids-step-chip--size">Size ' + kidsEsc(kidsSizeLabel(sz)) + sp + '</span>'; });
     return out ? '<div class="ks-kids-step-chips">' + out + '</div>' : '';
   }
@@ -4489,8 +4490,20 @@ function paintCloset(s) {
     return (list.length > 1 ? 'sizes ' : 'size ') + list.map(kidsSizeLabel).join(' and ');
   }
 
+  // Dec 4, HERS: we ask sizes, not age. The age the database needs (it keeps sizes moving up
+  // as she grows, and feeds the digest's shopping list) is worked out from the SMALLER size:
+  // the same middle age the old age buttons saved, so closet_size_for_age lands on that size.
+  var KIDS_SIZE_AGE = { '6-9M': ['months', 7], '9-12M': ['months', 10], '12-18M': ['months', 15], '18-24M': ['months', 21],
+    '2T': ['years', 2], '3T': ['years', 3], '4 / XXS': ['years', 4], '5 / XS': ['years', 5], '6 / XS': ['years', 6], '7 / Small': ['years', 7] };
+  function kidsAgeFromSizes(c) {
+    if (!c.sizes || !c.sizes.length) return;
+    var a = KIDS_SIZE_AGE[c.sizes[0]];   // sizes are kept smallest first
+    if (!a) return;
+    c.unit = a[0]; c.age = a[1]; c.other = false;
+    c.byHand = c.sizes.length > 1;      // two sizes: saved as steps from the age, so both move up
+  }
   function kidsEditReady(c) {
-    return !!String(c.name || '').trim() && !!c.gender && kidsMonthsOf(c) !== null;
+    return !!String(c.name || '').trim() && !!c.gender && !!(c.sizes && c.sizes.length);
   }
 
   function kidsRender() {
@@ -4505,7 +4518,7 @@ function paintCloset(s) {
     var heading = '<div class="ks-kids-step-heading-wrap">' + star +
       '<h1 class="ks-kids-step-heading" id="ks-kids-step-heading">Tell us about your kids</h1></div>';
     var html = '<div class="ks-kids-step-column">';
-    var BACK = { gender: 'name', age: 'gender', size: 'age' };
+    var BACK = { gender: 'name', size: 'gender' };
     if (BACK[k.stage]) {
       html += '<button type="button" class="ks-kids-step-back" data-kids-step="goto" data-kids-value="' + BACK[k.stage] + '">' +
         '<svg width="14" height="14" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><path d="M10 6H2M5 3L2 6l3 3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></svg>Back</button>' +
@@ -4560,50 +4573,22 @@ function paintCloset(s) {
         '</div>';
       canGo = !!c.gender;
     }
-    if (k.stage === 'age' || editing) {
-      html += '<div class="ks-kids-step-question">' + q('How old is ' + (nm || 'your child') + '?') +
-        '<div class="ks-kids-step-age-grid" role="group">';
-      KIDS_AGES.forEach(function (a) {
-        var on = !c.other && c.unit === a.unit && c.age === a.age;
-        html += '<button type="button" class="ks-kids-step-size-choice' + (on ? ' is-picked' : '') + '" aria-pressed="' + on + '" aria-label="' + a.label + '" data-kids-step="age" data-kids-value="' + a.unit + ':' + a.age + '">' + a.short + '</button>';
-      });
-      html += '<button type="button" class="ks-kids-step-size-choice ks-kids-step-wide' + (c.other ? ' is-picked' : '') + '" aria-pressed="' + !!c.other + '" data-kids-step="age" data-kids-value="other">Other age</button>' +
-        '</div>';
-      if (c.other) {
-        html += '<div class="ks-kids-step-choice-row">' +
-          '<input id="ks-kids-step-other-age" class="ks-kids-step-text-box" type="text" inputmode="numeric" maxlength="2" placeholder="Age" aria-label="Age" style="flex:1" value="' + (c.age === null ? '' : c.age) + '">' +
-          '<button type="button" class="ks-kids-step-choice' + (c.unit === 'months' ? ' is-picked' : '') + '" data-kids-step="other-unit" data-kids-value="months">Months</button>' +
-          '<button type="button" class="ks-kids-step-choice' + (c.unit === 'years' ? ' is-picked' : '') + '" data-kids-step="other-unit" data-kids-value="years">Years</button>' +
-          '</div>';
-      }
-      html += '</div>';
-      canGo = kidsMonthsOf(c) !== null;
-    }
-    if (k.stage === 'size' || (editing && kidsMonthsOf(c) !== null)) {
-      var mo = kidsMonthsOf(c);
-      var sug = mo === null ? '' : kidsSizeForMonths(mo);
-      var poss = c.gender === 'girl' ? 'her' : (c.gender === 'boy' ? 'his' : (nm ? nm + '’s' : 'the'));
-      var note = '';
-      if (mo !== null && !sug) {
-        // hers: the closet's range, verbatim
-        note = mo < 3 ? 'Our closet currently starts at 6-9M.' : 'Our closet currently goes up to size 7.';
-      } else if (sug && !c.byHand) {
-        note = 'We picked ' + kidsEsc(kidsSizeLabel(sug)) + ' from ' + poss + ' age.';   // Claude's, hers Dec 4
-      }
+    if (k.stage === 'size' || editing) {
       html += '<div class="ks-kids-step-question">' + q('Pick one or two sizes for ' + (nm || 'your child')) +   // hers Dec 4
-        (note ? '<p class="ks-kids-step-size-note">' + note + '</p>' : '') +
+        // hers Dec 4, verbatim
+        '<p class="ks-kids-step-size-note">Our closet currently ranges in sizes from 6M to 7.</p>' +
         '<div class="ks-kids-step-size-grid" role="group" aria-label="Sizes">';
       KIDS_SIZES.forEach(function (sz) {
         var on = c.sizes.indexOf(sz.value) !== -1;
         html += '<button type="button" class="ks-kids-step-size-choice' + (on ? ' is-picked' : '') + '" aria-pressed="' + on + '" data-kids-step="size" data-kids-value="' + kidsEsc(sz.value) + '">' + kidsEsc(sz.label) + '</button>';
       });
       html += '</div>';
-      if (c.byHand && c.sizes.length) {
+      if (c.sizes.length) {
         html += '<p class="ks-kids-step-size-grows">' + (c.gender === 'girl' ? 'Her sizes move up as she grows.'
           : (c.gender === 'boy' ? 'His sizes move up as he grows.' : 'Sizes move up as ' + nm + ' grows.')) + '</p>';
       }
       html += '</div>';
-      if (k.stage === 'size') canGo = mo !== null;
+      if (k.stage === 'size') canGo = c.sizes.length > 0;
     }
     if (editing) canGo = kidsEditReady(c);
     if (k.busy) canGo = false;
@@ -4671,16 +4656,15 @@ function paintCloset(s) {
       if (!c.name) return;
       kidsGo('gender');
     } else if (k.stage === 'gender') {
-      if (c.gender) kidsGo('age');
-    } else if (k.stage === 'age') {
-      if (kidsMonthsOf(c) === null) return;
-      kidsGo('size');
+      if (c.gender) kidsGo('size');
     } else if (k.stage === 'size') {
-      if (kidsMonthsOf(c) === null) return;
+      if (!c.sizes.length) return;
+      kidsAgeFromSizes(c);
       kidsSave();
     } else if (k.stage === 'edit') {
       c.name = String(c.name || '').trim();
       if (!kidsEditReady(c)) return;
+      kidsAgeFromSizes(c);
       kidsSave();
     }
   }
@@ -4772,7 +4756,7 @@ function paintCloset(s) {
     var val = t.getAttribute('data-kids-value');
     if (act === 'continue') { ev.preventDefault(); kidsContinue(); }
     else if (act === 'change-name') { kidsGo('name'); }
-    else if (act === 'goto') { ev.preventDefault(); if (val === 'name' || val === 'gender' || val === 'age' || val === 'size') kidsGo(val); }
+    else if (act === 'goto') { ev.preventDefault(); if (val === 'name' || val === 'gender' || val === 'size') kidsGo(val); }
     else if (act === 'gender') {
       ev.preventDefault();
       k.cur.gender = val; kidsRender();   // Dec 4: a tap picks; Continue moves on
@@ -4793,12 +4777,10 @@ function paintCloset(s) {
     else if (act === 'size') {
       ev.preventDefault();
       var cc = k.cur;
-      if (!cc.byHand) cc.byHand = true;   // Dec 4: our pick stays; she adds a second or swaps it
       var at = cc.sizes.indexOf(val);
       if (at !== -1) cc.sizes.splice(at, 1);
       else { cc.sizes.push(val); if (cc.sizes.length > 2) cc.sizes.shift(); }
       cc.sizes.sort(function (a, b) { return kidsSizeIndex(a) - kidsSizeIndex(b); });
-      if (!cc.sizes.length) { cc.byHand = false; kidsRefreshSize(cc); }
       kidsRender();
     }
     else if (act === 'add-another') { ev.preventDefault(); k.cur = kidsBlank(); kidsGo('name'); }
