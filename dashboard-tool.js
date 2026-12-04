@@ -4320,7 +4320,7 @@ function paintCloset(s) {
     '.ks-kids-step-column{max-width:480px;margin:calc(40px + env(safe-area-inset-top,0px)) auto calc(40px + env(safe-area-inset-bottom,0px));padding:30px 24px 28px;background:#1c4a91;color:#edece0;border-radius:28px;box-shadow:0 24px 60px rgba(33,27,26,0.22);display:flex;flex-direction:column;gap:22px;}',
     '@media (max-width:560px){.ks-kids-step-column{margin:calc(12px + env(safe-area-inset-top,0px)) 12px calc(24px + env(safe-area-inset-bottom,0px));padding:26px 18px 24px;}}',
     '.ks-kids-step-remove-link{color:#edece0;margin-top:10px;font-weight:500;}',
-    '.ks-kids-step-size-note{font-size:17px;margin:0;padding:0 4px;}',
+    '.ks-kids-step-size-note{font-size:17px;margin:0;padding:0;}',   // Dec 4: lines up with the question
     '.ks-kids-step-size-grows{font-size:16px;color:#edece0;margin:0;padding:0 4px;}',
     '.ks-kids-step-heading-wrap{position:relative;text-align:center;}',
     '.ks-kids-step-heading-star{position:absolute;top:-6px;right:18px;}',
