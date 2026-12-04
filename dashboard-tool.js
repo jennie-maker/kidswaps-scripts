@@ -4531,12 +4531,16 @@ function paintCloset(s) {
     var editing = k.stage === 'edit';   // S436: the edit form, every answer on one screen
     var canGo = false;
 
-    // THE TAG, the summary on top. While she types the name it fills in live (#ks-kids-step-tag-live).
+    // THE TAG, the summary on top. Dec 4, HERS: the name is still written ON the tag.
+    // ⚠ The tag says MY CHILD'S NAME IS while she types (hers S435: never her own name).
     if (k.stage === 'name' || editing) {
       html += '<div class="ks-kids-step-name-tag">' +
-        '<div class="ks-kids-step-name-tag-top">Hello!<span>MY NAME IS</span></div>' +
-        '<div class="ks-kids-step-name-tag-body"><div class="ks-kids-step-name-tag-name" id="ks-kids-step-tag-live">' + nm + '</div>' +
-        (editing ? kidsChipsHtml(c, false) : '') + '</div></div>';
+        '<div class="ks-kids-step-name-tag-top">Hello!<span>' + (editing ? 'MY NAME IS' : 'MY CHILD\'S NAME IS') + '</span></div>' +
+        '<div class="ks-kids-step-name-tag-body">' +
+        '<input id="ks-kids-step-name-box" class="ks-kids-step-name-on-tag" type="text" maxlength="40" autocomplete="off" autocapitalize="words" enterkeyhint="next" placeholder="Name" aria-label="Your child\'s first name" value="' + kidsEsc(c.name) + '">' +
+        '</div></div>' +
+        (editing ? '' : '<p class="ks-kids-step-tag-hint">Write your child\'s first name on the tag.</p>');
+      canGo = !!c.name.trim();
     } else {
       html += kidsNameTagHtml(c, { tappable: true });
     }
@@ -4546,13 +4550,6 @@ function paintCloset(s) {
                    : '<div class="ks-kids-step-question-text">' + text + '</div>';
     }
 
-    if (k.stage === 'name' || editing) {
-      // ⚠ hers S435: she must never put her own name here, so the question says "your child's".
-      html += '<div class="ks-kids-step-question">' + q('What’s your child’s first name?', 'ks-kids-step-name-box') +
-        '<input id="ks-kids-step-name-box" class="ks-kids-step-text-box" type="text" maxlength="40" autocomplete="off" autocapitalize="words" enterkeyhint="next" placeholder="First name" value="' + kidsEsc(c.name) + '">' +
-        '</div>';
-      canGo = !!c.name.trim();
-    }
     if (k.stage === 'gender' || editing) {
       var gb = function (v, label, wide) {
         return '<button type="button" class="ks-kids-step-choice' + (wide ? ' ks-kids-step-wide' : '') + (c.gender === v ? ' is-picked' : '') +
