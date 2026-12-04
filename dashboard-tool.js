@@ -2292,6 +2292,51 @@ function paintCoins(s) {
     if (mem) mem.classList.add('ks-mem-hidden');
 
     wireDropdownDismiss();
+    utilFitWire(util);
+  }
+
+  /* Dec 4, HERS ("find a universal solution"): THE TOP ROW ON ANY PHONE. The S480 block in
+     dashboard.css only covers <=360px and was measured without a status word, so "Cancelled ·
+     Manage Membership ▾" broke on wider phones. Now, below 940px: each label stays on one line
+     (never breaks inside itself), and the row is measured; if it can't fit on one line the two
+     stack, centred, one above the other. Re-measured on resize, font load and any text change
+     (the status word paints later). Lives here, not in dashboard.css, so the fragile head box
+     stays untouched. Undo: delete utilFitWire and its call. */
+  function utilFitWire(util) {
+    if (!document.getElementById('ks-util-fit-style')) {
+      var st = document.createElement('style');
+      st.id = 'ks-util-fit-style';
+      st.textContent = '@media (max-width:939px){' +
+        '.ks-util .ks-util-mem,.ks-util .ks-mem-trigger,.ks-util .ks-account-toggle{white-space:nowrap;}' +
+        '.ks-util.ks-util--stack{grid-template-columns:1fr;justify-content:center;}' +
+        '.ks-util.ks-util--stack .ks-util-mem,.ks-util.ks-util--stack .ks-account-toggle{grid-column:1;justify-self:center;}' +
+        '}';
+      (document.head || document.documentElement).appendChild(st);
+    }
+    var mq = window.matchMedia ? window.matchMedia('(max-width: 939px)') : null;
+    var fit = function () {
+      try {
+        util.classList.remove('ks-util--stack');
+        if (!mq || !mq.matches) return;
+        // Each label at its natural one-line width, plus the gap, against the row's width.
+        // (scrollWidth alone misses a label pushed off the LEFT edge.)
+        var need = 0, n = 0;
+        var parts = util.querySelectorAll('.ks-util-mem, .ks-util .ks-account-toggle');
+        for (var i = 0; i < parts.length; i++) {
+          if (!parts[i].offsetParent && parts[i].getClientRects().length === 0) continue;   // hidden
+          need += Math.ceil(parts[i].getBoundingClientRect().width); n++;
+        }
+        var gap = parseFloat(getComputedStyle(util).columnGap) || 0;
+        if (n > 1) need += gap * (n - 1);
+        if (need > util.clientWidth + 1 || util.scrollWidth > util.clientWidth + 1) util.classList.add('ks-util--stack');
+      } catch (e) {}
+    };
+    var t = null;
+    var later = function () { clearTimeout(t); t = setTimeout(fit, 60); };
+    fit();
+    window.addEventListener('resize', later);
+    try { if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit); } catch (e) {}
+    try { new MutationObserver(later).observe(util, { childList: true, subtree: true, characterData: true }); } catch (e) {}
   }
 
   /* A dropdown that cannot be dismissed by clicking away is not a dropdown, it is a
@@ -4312,7 +4357,9 @@ function paintCloset(s) {
     '.ks-kids-step-size-choice{height:46px;border:2.5px solid #211b1a;background:#fff;border-radius:14px;font-family:Quicksand,sans-serif;font-size:15px;font-weight:700;color:#211b1a;box-shadow:2px 2px 0 #211b1a;cursor:pointer;padding:0;}',
     '.ks-kids-step-size-choice.is-picked{background:#eda920;}',
     '.ks-kids-step-add-another{height:56px;border:2.5px solid #edece0;background:transparent;border-radius:999px;font-family:Quicksand,sans-serif;font-size:17px;font-weight:700;color:#edece0;cursor:pointer;}',
-    '.ks-kids-step-spacer{flex:0 0 4px;}',
+    '.ks-kids-step-end-row{display:flex;gap:12px;}',
+    '.ks-kids-step-end-row > button{flex:1 1 0;min-width:0;height:58px;padding:0 10px;font-size:16px;}',
+    '.ks-kids-step-end-row > .ks-kids-step-add-another{flex:1.5 1 0;white-space:nowrap;}',
     '.ks-kids-step-continue{height:58px;border:2.5px solid #211b1a;background:#e54f25;border-radius:999px;font-family:Quicksand,sans-serif;font-size:18px;font-weight:700;color:#ffffff;box-shadow:4px 4px 0 #211b1a;cursor:pointer;}',
     // Dec 4, HERS: the one coloured button is always the next move. Not ready = flat, faded, no outline.
     '.ks-kids-step-continue:disabled{border-color:#2e5ba8;background:#2e5ba8;color:#8fa6cf;box-shadow:none;cursor:default;}',
@@ -4326,7 +4373,7 @@ function paintCloset(s) {
     '.ks-kids-step-choice.is-picked,.ks-kids-step-size-choice.is-picked{background:#eda920;}',
     '.ks-kids-step-error{color:#f491a9;font-size:16px;font-weight:700;text-align:center;margin:0;}',
     // S469: Back (top left of the sheet) and the pencils beside answers on the tag
-    '.ks-kids-step-back{align-self:flex-start;display:inline-flex;align-items:center;gap:6px;margin:-8px 0 -10px;padding:4px 0;background:none;border:0;cursor:pointer;font-family:Quicksand,sans-serif;font-size:15px;font-weight:700;color:#edece0;}',
+    '.ks-kids-step-back{align-self:flex-start;display:inline-flex;align-items:center;gap:6px;margin:0;padding:0;background:none;border:0;cursor:pointer;font-family:Quicksand,sans-serif;font-size:15px;font-weight:700;color:#edece0;}',
     '.ks-kids-step-pencil{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;margin-left:2px;padding:0;background:none;border:0;cursor:pointer;color:#1c4a91;vertical-align:middle;}',
     '.ks-kids-step-chip .ks-kids-step-pencil{width:18px;height:18px;margin:0 -4px 0 2px;color:inherit;}',
     '.ks-kids-step-chip{display:inline-flex;align-items:center;}',
@@ -4531,10 +4578,13 @@ function paintCloset(s) {
       html += '<div class="ks-kids-step-saved-list">';
       k.saved.forEach(function (sc, i) { html += kidsNameTagHtml(sc, { editIndex: i }); });
       html += '</div>' +
-        '<div class="ks-kids-step-spacer"></div>' +
-        '<button type="button" class="ks-kids-step-add-another" data-kids-step="add-another">+ Add another kid</button>' +
+        
         (k.error ? '<p class="ks-kids-step-error" role="alert">' + kidsEsc(k.error) + '</p>' : '') +
-        '<button type="button" class="ks-kids-step-continue" data-kids-step="finish"' + (k.busy ? ' disabled' : '') + '>Done</button>';
+        // hers Dec 4: side by side
+        '<div class="ks-kids-step-end-row">' +
+        '<button type="button" class="ks-kids-step-add-another" data-kids-step="add-another">+ Add another kid</button>' +
+        '<button type="button" class="ks-kids-step-continue" data-kids-step="finish"' + (k.busy ? ' disabled' : '') + '>Done</button>' +
+        '</div>';
       html += '</div>';
       k.el.innerHTML = html;
       kidsWire();
@@ -4583,17 +4633,13 @@ function paintCloset(s) {
         html += '<button type="button" class="ks-kids-step-size-choice' + (on ? ' is-picked' : '') + '" aria-pressed="' + on + '" data-kids-step="size" data-kids-value="' + kidsEsc(sz.value) + '">' + kidsEsc(sz.label) + '</button>';
       });
       html += '</div>';
-      if (c.sizes.length) {
-        html += '<p class="ks-kids-step-size-grows">' + (c.gender === 'girl' ? 'Her sizes move up as she grows.'
-          : (c.gender === 'boy' ? 'His sizes move up as he grows.' : 'Sizes move up as ' + nm + ' grows.')) + '</p>';
-      }
       html += '</div>';
       if (k.stage === 'size') canGo = c.sizes.length > 0;
     }
     if (editing) canGo = kidsEditReady(c);
     if (k.busy) canGo = false;
 
-    html += '<div class="ks-kids-step-spacer"></div>' +
+    html += 
       (k.error ? '<p class="ks-kids-step-error" role="alert">' + kidsEsc(k.error) + '</p>' : '') +
       '<button type="button" class="ks-kids-step-continue" data-kids-step="continue"' + (canGo ? '' : ' disabled') + '>' + (k.busy ? 'Saving…' : (editing ? 'Save' : 'Continue')) + '</button>' +
       ((k.saved.length || k.entry) && !k.busy ? '<button type="button" class="ks-kids-step-small-link" data-kids-step="back-to-list">Cancel</button>' : '') +
