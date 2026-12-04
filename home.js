@@ -851,7 +851,7 @@
 
   /* ---- THE WELCOME CARD (Nov 27) --------------------------------------------
      Once per browser for each code: localStorage CARD_KEY holds the codes whose
-     card has shown. Words are the band's and the old bar's, unchanged. Closes on
+     card has shown. Words are the band's; the small line is hers, Dec 4. Closes on
      the X, a tap on the dimmed page, or Escape. Focus goes to the card (Tab moves
      to the button, then the X) and comes back to where it was. No storage (private browsing) = it shows each visit. */
   var CARD_KEY = 'ks_invite_card_seen';
@@ -887,8 +887,9 @@
     var p = node('p', 'ks-invite-card-text', 'Join and get 3 credits to start shopping.');
     var go = node('a', 'ks-invite-card-button', 'Claim my 3 credits');
     go.href = href;
+    /* Dec 4, HERS: the invite is saved on this browser (readInvite, 60 days). */
     var small = node('p', 'ks-invite-card-small',
-      'Not ready yet? ' + name + '\u2019s link works whenever you come back, or enter her email when you sign up.');
+      'Not ready to sign up yet? Your invite is saved on this device, so feel free to look around first.');
     card.appendChild(x); card.appendChild(coin); card.appendChild(h);
     card.appendChild(p); card.appendChild(go); card.appendChild(small);
     wrap.appendChild(card);
