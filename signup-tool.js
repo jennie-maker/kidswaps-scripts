@@ -560,7 +560,12 @@
       boxShopL: 'Shopping first?',
       boxShop:  'Your 3 credits will be added to your bank right away.',
       boxSendL: 'Sending first?',
-      boxSend:  'Your 3 credits will be added when your first bag is processed.'
+      boxSend:  'Your 3 credits will be added when your first bag is processed.',
+      /* Dec 4, HERS (mockup approved): the email-box path gets the same line on steps 2 on,
+         showing the email she typed (no name until the box is matched after payment), and
+         a step 5 row. The second sentence is her approved timing line for her path. */
+      boxLineA: function (em) { return 'Invited by ' + em + '.'; },
+      boxRow:   'Invited by'
     },
 
     /* ---- ENVELOPE CODE ON STEP 1 ---- mockup v2 approved Nov 27
@@ -1090,6 +1095,7 @@
     paintDots();
     /* S465: the invite line sits first on every step from 2 on. */
     if (S.invite && S.step >= 2) inviteLine();
+    else if (!S.codeInvite && S.inviteEmail && S.step >= 2) inviteBoxLine();   /* Dec 4 */
     if (S.step === 1) return step1();
     if (S.step === 2) return step2();
     if (S.step === 3) return step3();
@@ -1107,6 +1113,19 @@
     var t = el('div', 'ks-wz-invite-t');
     t.appendChild(el('strong', null, COPY.inv.lineA(S.invite.first)));
     t.appendChild(document.createTextNode(' ' + COPY.inv.lineB));
+    box.appendChild(t);
+    body.appendChild(box);
+  }
+
+  /* Dec 4, HERS: the email-box path's reminder, the same coin line. */
+  function inviteBoxLine() {
+    var box = el('div', 'ks-wz-invite');
+    var coin = el('span', 'ks-wz-invite-coin', '+');
+    coin.setAttribute('aria-hidden', 'true');
+    box.appendChild(coin);
+    var t = el('div', 'ks-wz-invite-t');
+    t.appendChild(el('strong', null, COPY.inv.boxLineA(S.inviteEmail)));
+    t.appendChild(document.createTextNode(' ' + (S.path === 'shop' ? COPY.inv.boxShop : COPY.inv.boxSend)));
     box.appendChild(t);
     body.appendChild(box);
   }
@@ -1994,6 +2013,7 @@
     /* S394 HERS: SUPERSEDES S74's one-value-per-row. Label left, detail right, so the
        right side is never empty. The value side wraps (a long email or address breaks
        onto a second line instead of overflowing on a phone). */
+    if (!S.invite && !S.codeInvite && S.inviteEmail) sum.appendChild(infoRow(COPY.inv.boxRow, S.inviteEmail));   /* Dec 4 */
     sum.appendChild(infoRow(COPY.s5.rowName, S.first + ' ' + S.last));
     /* S202: THE EMAIL ROW CARRIES AN EDIT - HER RULING, #SIGNUP-EMAIL-DEADEND.
        ⚠⚠ THIS SCREEN IS THE LAST FREE MOMENT. The account is created HERE, on
@@ -3138,7 +3158,10 @@
       '.ks-wz-invite-coin{flex:0 0 30px;width:30px;height:30px;border-radius:50%;background:#EDA920;',
         'color:#FFFFFF;font-size:22px;font-weight:700;line-height:30px;text-align:center;}',
       '.ks-wz-invite-t{flex:1;min-width:0;}',
-      '.ks-wz-invite-t strong{font-weight:700;}',
+      '.ks-wz-invite-t strong{font-weight:700;overflow-wrap:anywhere;}',
+      /* Dec 4, HERS: on the blue and green steps the line is a darker shade of that ground,
+         white text, so it doesn't shout. Both invite paths. */
+      '[data-ground] .ks-wz-invite{background:rgba(0,0,0,0.2);color:#FFFFFF;}',
       '.ks-wz-plan-gift{display:inline-block;align-self:flex-start;background:#EDA920;color:#1E1A19;',
         'border-radius:999px;padding:4px 10px;font-size:12px;font-weight:700;margin-bottom:6px;}',
       /* S469 HERS: cream box, green border and highlights, three text weights
