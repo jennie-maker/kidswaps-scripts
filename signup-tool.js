@@ -286,7 +286,9 @@
   };
 
   var PLAN_ORDER = {
-    send: ['basics-trial', 'wardrobe-trial', 'toychest-trial', 'everything-trial'],
+    /* Dec 8, HERS (canvas GtBRJJua2dc6s917hRvWEb): Basics, Toy Chest, Full Wardrobe,
+       Everything Bag. Short cards pair on a phone, and the computer row climbs. */
+    send: ['basics-trial', 'toychest-trial', 'wardrobe-trial', 'everything-trial'],
     shop: ['basics-pack', 'toychest-pack'],
     /* S465: board 7's order. */
     invite: ['basics-invite', 'toychest-invite', 'wardrobe-invite', 'everything-invite']
@@ -1091,6 +1093,9 @@
             : (S.step === 4) ? 'green' : '';
       if (g) shell.setAttribute('data-ground', g);
       else   shell.removeAttribute('data-ground');
+      /* Dec 8: the step 2 grid's CSS hangs off these two. Nothing else reads them. */
+      shell.setAttribute('data-step', String(S.step));
+      shell.setAttribute('data-path', S.path || '');
     }
     paintDots();
     /* S465: the invite line sits first on every step from 2 on. */
@@ -3223,7 +3228,69 @@
       '.ks-wz-ibox:not(.ks-wz-ibox--joined) .ks-wz-ibox-p{padding:10px 0 0;}',
       '#' + MOUNT_ID + ' .ks-wz-ibox:not(.ks-wz-ibox--joined) :focus-visible{outline-color:#1C4A91;}',
       '.ks-wz-ibox--joined{background:#EDECE0;border:2px solid #256F43;border-radius:14px;}',
-      '.ks-wz-ibox--joined .ks-wz-ibox-p{padding:0 16px 16px;}'
+      '.ks-wz-ibox--joined .ks-wz-ibox-p{padding:0 16px 16px;}',
+      /* ==== Dec 8, HERS: STEP 2 PLAN GRID (canvas GtBRJJua2dc6s917hRvWEb, approved Dec 8) ====
+         Phones: two across (2x2 send first, two packs side by side). Computers (900px+):
+         the card widens to 1080 on step 2 only, four across lined up at the bottom and
+         climbing like a ladder; shop first is two cards capped at 320px, centred.
+         Inside a card: name (serif), price, a thin line, semibold bullets, the pitch last,
+         indented and lighter. Instrument Serif only on the names (hers Dec 8).
+         ⚠ Everything here is scoped to [data-step="2"], set in render(). Undo: delete
+         this block, the two setAttribute lines, and put PLAN_ORDER.send back. */
+      '.ks-wz[data-step="2"] .ks-wz-dots{justify-content:center;}',
+      '.ks-wz[data-step="2"] .ks-wz-h,.ks-wz[data-step="2"] .ks-wz-sub{text-align:center;}',
+      '.ks-wz[data-step="2"] .ks-wz-sub{margin-left:auto;margin-right:auto;max-width:720px;}',
+      '.ks-wz[data-step="2"] .ks-wz-plans{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:stretch;}',
+      '.ks-wz[data-step="2"] .ks-wz-plan{display:flex;flex-direction:column;gap:10px;padding:16px 14px 44px;box-sizing:border-box;}',
+      '.ks-wz[data-step="2"] .ks-wz-plan--both{padding-top:54px;background-size:100% 28px,100% 100%;}',
+      '.ks-wz[data-step="2"] .ks-wz-plan-top{flex-direction:column;justify-content:flex-start;gap:4px;}',
+      '.ks-wz[data-step="2"] .ks-wz-plan-title-a,.ks-wz[data-step="2"] .ks-wz-plan--both .ks-wz-plan-title-a{font-size:25px;line-height:1.02;}',
+      '.ks-wz[data-step="2"] .ks-wz-plan-title-b{font-size:17px;line-height:1.15;opacity:1;}',
+      '.ks-wz[data-step="2"] .ks-wz-plan-price{text-align:left;font-size:14px;}',
+      '.ks-wz[data-step="2"] .ks-wz-plan-lines{display:flex;flex-direction:column;gap:7px;margin:0;padding:12px 0 0;border-top:1px solid rgba(255,255,255,.28);}',
+      '.ks-wz[data-step="2"] .ks-wz-plan-row,.ks-wz[data-step="2"] .ks-wz-plan-swaps,.ks-wz[data-step="2"] .ks-wz-plan-value{position:relative;display:block;margin:0;padding:0 0 0 12px;font-size:13px;font-weight:600;line-height:1.35;color:inherit;background:none;border-radius:0;}',
+      '.ks-wz[data-step="2"] .ks-wz-plan-row::before,.ks-wz[data-step="2"] .ks-wz-plan-swaps::before,.ks-wz[data-step="2"] .ks-wz-plan-value::before{content:"";position:absolute;left:0;top:7px;width:5px;height:5px;border-radius:50%;background:rgba(255,255,255,.8);}',
+      '.ks-wz[data-step="2"] .ks-wz-plan-gift{order:0;margin:0;}',
+      '.ks-wz[data-step="2"] .ks-wz-plan-row{order:1;}',
+      '.ks-wz[data-step="2"] .ks-wz-plan-swaps{order:2;}',
+      '.ks-wz[data-step="2"] .ks-wz-plan-value{order:3;}',
+      '.ks-wz[data-step="2"] .ks-wz-plan-credits{font-size:inherit;font-weight:600;}',
+      '.ks-wz[data-step="2"] .ks-wz-plan-once{font-size:inherit;font-weight:400;opacity:.8;white-space:normal;margin-left:.3em;}',
+      '.ks-wz[data-step="2"] .ks-wz-plan-pitch{order:4;margin:0;padding-left:12px;font-size:12.5px;font-weight:400;line-height:1.4;opacity:.75;}',
+      '.ks-wz[data-step="2"] .ks-wz-plan-badge{top:15px;left:10px;gap:4px;font-size:10.5px;font-weight:700;letter-spacing:0;padding:4px 8px;white-space:nowrap;}',
+      '.ks-wz[data-step="2"] .ks-wz-plan-badge::before{width:10px;height:10px;}',
+      '.ks-wz[data-step="2"] .ks-wz-plans-note{text-align:center;}',
+      '.ks-wz[data-step="2"] .ks-wz-includes-list li{font-weight:400;}',
+      '@media (min-width:900px){',
+      '.ks-wz[data-step="2"] .ks-wz-card{max-width:1080px;padding:36px 40px 40px;}',
+      '.ks-wz[data-step="2"] .ks-wz-plans{grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;align-items:end;}',
+      '.ks-wz[data-step="2"][data-path="shop"] .ks-wz-plans{grid-template-columns:repeat(2,minmax(0,320px));justify-content:center;gap:20px;align-items:stretch;}',
+      '.ks-wz[data-step="2"] .ks-wz-plan{padding:18px 20px 42px;}',
+      '.ks-wz[data-step="2"] .ks-wz-plan--both{padding-top:60px;background-size:100% 34px,100% 100%;}',
+      '.ks-wz[data-step="2"] .ks-wz-plan-title-a,.ks-wz[data-step="2"] .ks-wz-plan--both .ks-wz-plan-title-a{font-size:30px;}',
+      '.ks-wz[data-step="2"] .ks-wz-plan-title-b{font-size:21px;}',
+      '.ks-wz[data-step="2"] .ks-wz-plan-price{font-size:15px;}',
+      '.ks-wz[data-step="2"] .ks-wz-plan-row,.ks-wz[data-step="2"] .ks-wz-plan-swaps,.ks-wz[data-step="2"] .ks-wz-plan-value{font-size:14px;padding-left:13px;line-height:1.38;}',
+      '.ks-wz[data-step="2"] .ks-wz-plan-row::before,.ks-wz[data-step="2"] .ks-wz-plan-swaps::before,.ks-wz[data-step="2"] .ks-wz-plan-value::before{top:8px;}',
+      '.ks-wz[data-step="2"] .ks-wz-plan-lines{gap:8px;}',
+      '.ks-wz[data-step="2"] .ks-wz-plan-pitch{padding-left:13px;font-size:13.5px;}',
+      '.ks-wz[data-step="2"] .ks-wz-plan-badge{top:19px;left:18px;gap:5px;font-size:12px;padding:5px 11px;}',
+      '.ks-wz[data-step="2"] .ks-wz-plan-badge::before{width:11px;height:11px;}',
+      '.ks-wz[data-step="2"] .ks-wz-plan:nth-child(1){min-height:246px;}',
+      '.ks-wz[data-step="2"] .ks-wz-plan:nth-child(2){min-height:270px;}',
+      '.ks-wz[data-step="2"] .ks-wz-plan:nth-child(3){min-height:294px;}',
+      '.ks-wz[data-step="2"] .ks-wz-plan:nth-child(4){min-height:318px;}',
+      '.ks-wz[data-step="2"][data-path="invite"] .ks-wz-plan:nth-child(1){min-height:276px;}',
+      '.ks-wz[data-step="2"][data-path="invite"] .ks-wz-plan:nth-child(2){min-height:300px;}',
+      '.ks-wz[data-step="2"][data-path="invite"] .ks-wz-plan:nth-child(3){min-height:324px;}',
+      '.ks-wz[data-step="2"][data-path="invite"] .ks-wz-plan:nth-child(4){min-height:348px;}',
+      '.ks-wz[data-step="2"][data-path="shop"] .ks-wz-plan{min-height:0;}',
+      '.ks-wz[data-step="2"] .ks-wz-includes{margin-top:22px;border-top:0;background:#F2F1EB;border-radius:14px;padding:20px 28px 22px;text-align:center;}',
+      '.ks-wz[data-step="2"] .ks-wz-includes-h{margin-bottom:14px;letter-spacing:.1em;}',
+      '.ks-wz[data-step="2"] .ks-wz-includes-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;}',
+      '.ks-wz[data-step="2"] .ks-wz-includes-list li{justify-self:center;max-width:230px;margin:0;padding:26px 0 0;text-wrap:balance;}',
+      '.ks-wz[data-step="2"] .ks-wz-includes-list li::before{left:50%;top:4px;transform:translateX(-50%) rotate(-45deg);}',
+      '}'
     ].join('');
     document.head.appendChild(s);
   }
