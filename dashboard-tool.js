@@ -2576,11 +2576,9 @@ function paintCloset(s) {
         '<div class="ks-hcw-t">One item, one credit</div>' +
         '<div class="ks-hcw-b">Every item we accept earns you one credit, whatever the brand. One credit brings one item home.</div>' +
       '</div></div>' +
+      /* Dec 8, HERS: the "Some items earn half a credit" row is removed, and
+         the tier row moves up to 2. */
       '<div class="ks-hcw-row"><div class="ks-hcw-n">2</div><div>' +
-        '<div class="ks-hcw-t">Some items earn half a credit</div>' +
-        '<div class="ks-hcw-b">If an item is loved but still has life in it, it earns half. Two halves join into a whole automatically. You\'ll need a whole credit to bring something home.</div>' +
-      '</div></div>' +
-      '<div class="ks-hcw-row"><div class="ks-hcw-n">3</div><div>' +
         '<div class="ks-hcw-t">Your credit\'s tier is how far it reaches</div>' +
         '<div class="ks-hcw-b">Essentials, Elevated, and Special. Reach above your credit\'s tier and there\'s a small upgrade fee. A Special credit brings home almost anything at no extra charge.</div>' +
       '</div></div>';
