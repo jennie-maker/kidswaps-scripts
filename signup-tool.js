@@ -962,6 +962,26 @@
      element object does not change when it moves. THIS IS UNOBSERVED ON THIS
      PROJECT — watch the console for a re-bind line on the first real run. */
 
+  /* Dec 8, HERS: the sticky row on phones sits under the site header. The
+     header is sticky and shrinks on scroll, so its bottom edge is measured on
+     load, scroll, resize and when its shrink animation ends. No header: 0. */
+  function stickTop() {
+    try {
+      var hdr = document.querySelector('.site-header');
+      var raf = 0;
+      var set = function () {
+        raf = 0;
+        var b = hdr ? Math.max(0, Math.round(hdr.getBoundingClientRect().bottom)) : 0;
+        if (shell) shell.style.setProperty('--ks-hdr-h', b + 'px');
+      };
+      var ask = function () { if (!raf) raf = requestAnimationFrame(set); };
+      set();
+      window.addEventListener('scroll', ask, { passive: true });
+      window.addEventListener('resize', ask);
+      if (hdr) hdr.addEventListener('transitionend', ask);
+    } catch (e) {}
+  }
+
   function buildShell() {
     shell = el('div', 'ks-wz');
     var card = el('div', 'ks-wz-card');
@@ -3335,7 +3355,21 @@
          phones, to match the list above it, and stays centred on computers.
          Undo: delete these two lines. */
       '@media (min-width:900px){.ks-wz[data-step="2"] .ks-wz-includes{background:none;border-radius:0;padding:0;}}',
-      '@media (max-width:899px){.ks-wz-help{text-align:left;}}'
+      '@media (max-width:899px){.ks-wz-help{text-align:left;}}',
+      /* Dec 8 (fourth), HERS: (e) the help line 2px smaller (15 to 13px).
+         (f) PHONES: the dots-and-Back row sticks to the top while she scrolls,
+         sitting just under the site header (which is sticky too and changes
+         height as it shrinks, so stickTop() measures it and writes
+         --ks-hdr-h). The row takes the card's own colour on every step and
+         stretches to the card's edges so cards slide under it cleanly.
+         Undo: delete these lines, stickTop() and its one call in boot. */
+      '.ks-wz-help{font-size:13px;}',
+      '@media (max-width:600px){',
+        '.ks-wz-top{position:sticky;top:var(--ks-hdr-h,0px);z-index:5;background:#FFFFFF;',
+          'margin:-10px -20px 18px;padding:10px 20px;}',
+        '[data-ground="blue"] .ks-wz-top{background:#28498D;}',
+        '[data-ground="green"] .ks-wz-top{background:#256F43;}',
+      '}'
     ].join('');
     document.head.appendChild(s);
   }
@@ -3351,6 +3385,7 @@
 
     ensureCss();
     buildShell();
+    stickTop();   /* Dec 8: phones' sticky dots-and-Back row */
     foldWatch();
     /* Dec 3, hers: no refresh warning before Create my account (her answers are
        saved), and step 6 never had one. armRefreshWarning stays unused. */
