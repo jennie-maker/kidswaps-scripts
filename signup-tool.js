@@ -3329,7 +3329,13 @@
       '.ks-wz-help{margin:22px 0 0;text-align:center;font-size:15px;line-height:1.5;color:#75736E;}',
       '#' + MOUNT_ID + ' .ks-wz-help-link{color:#1C4A91;font-weight:700;text-decoration:none;}',
       '[data-ground] .ks-wz-help{color:#FFFFFF;}',
-      '#' + MOUNT_ID + ' [data-ground] .ks-wz-help-link{color:#FFFFFF;text-decoration:underline;}'
+      '#' + MOUNT_ID + ' [data-ground] .ks-wz-help-link{color:#FFFFFF;text-decoration:underline;}',
+      /* Dec 8 (third), HERS: (c) no cream panel behind "Every plan includes" on
+         computers (phones never had one); (d) the help line sits left-aligned on
+         phones, to match the list above it, and stays centred on computers.
+         Undo: delete these two lines. */
+      '@media (min-width:900px){.ks-wz[data-step="2"] .ks-wz-includes{background:none;border-radius:0;padding:0;}}',
+      '@media (max-width:899px){.ks-wz-help{text-align:left;}}'
     ].join('');
     document.head.appendChild(s);
   }
