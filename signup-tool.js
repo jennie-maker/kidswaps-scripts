@@ -536,7 +536,15 @@
       tapOut:   'Leave without finishing? You\u2019ll lose what you\u2019ve filled in so far and will need to start again.',
       tapOut6:  'Leave without finishing? Your account isn\u2019t ready until you enter the code we just emailed you.',
       tapStay:  'Keep going',
-      tapLeave: 'Leave'
+      tapLeave: 'Leave',
+      /* Dec 8, HERS, APPROVED ON A MOCKUP: the help line at the very bottom of
+         steps 1 to 5. Three pieces around the two links; the words read as one
+         sentence. */
+      helpA:    'Confused how it works? You can learn more on our ',
+      helpFaq:  'FAQ page',
+      helpB:    ', or email me at ',
+      helpMail: 'jennie@kidswaps.com',
+      helpC:    ' with any specific questions.'
     },
 
     /* ---- S465 REFER A FRIEND ---- APPROVED S462/S464 (boards 7 to 9 of
@@ -636,7 +644,7 @@
      MACHINERY
      ====================================================================== */
 
-  var root, shell, body, formSlot, after, nav, backBtn, nextBtn, dots, topbar;
+  var root, shell, body, formSlot, after, nav, backBtn, nextBtn, dots, topbar, help;
 
   function el(tag, cls, text) {
     var n = document.createElement(tag);
@@ -991,6 +999,23 @@
     card.appendChild(after);
     card.appendChild(nav);
 
+    /* Dec 8, HERS: the help line, the very last thing in the card. Built once;
+       render() shows it on steps 1 to 5 and hides it at 6. The FAQ opens in a
+       new tab so she keeps her place (her answers are saved anyway). */
+    help = el('p', 'ks-wz-help');
+    help.appendChild(document.createTextNode(COPY.nav.helpA));
+    var helpFaq = el('a', 'ks-wz-help-link', COPY.nav.helpFaq);
+    helpFaq.href = '/faq';
+    helpFaq.target = '_blank';
+    helpFaq.rel = 'noopener';
+    help.appendChild(helpFaq);
+    help.appendChild(document.createTextNode(COPY.nav.helpB));
+    var helpMail = el('a', 'ks-wz-help-link', COPY.nav.helpMail);
+    helpMail.href = 'mailto:' + COPY.nav.helpMail;
+    help.appendChild(helpMail);
+    help.appendChild(document.createTextNode(COPY.nav.helpC));
+    card.appendChild(help);
+
     /* S393 FAULT, FIXED HERE (Walk 2): ENTER IN THE STEP 3 EMAIL BOX SUBMITTED
        MEMBERSTACK'S REAL FORM. It sent a code and showed Memberstack's own code
        box at step 3, BEFORE the auto-renew consent at step 5. Every Enter
@@ -1098,6 +1123,7 @@
       shell.setAttribute('data-path', S.path || '');
     }
     paintDots();
+    if (help) help.style.display = (S.step >= 1 && S.step <= 5) ? '' : 'none';   /* Dec 8 */
     /* S465: the invite line sits first on every step from 2 on. */
     if (S.invite && S.step >= 2) inviteLine();
     else if (!S.codeInvite && S.inviteEmail && S.step >= 2) inviteBoxLine();   /* Dec 4 */
@@ -3290,7 +3316,20 @@
       '.ks-wz[data-step="2"] .ks-wz-includes-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;}',
       '.ks-wz[data-step="2"] .ks-wz-includes-list li{justify-self:center;max-width:230px;margin:0;padding:26px 0 0;text-wrap:balance;}',
       '.ks-wz[data-step="2"] .ks-wz-includes-list li::before{left:50%;top:4px;transform:translateX(-50%) rotate(-45deg);}',
-      '}'
+      '}',
+      /* ==== Dec 8 (second), HERS, APPROVED ON A MOCKUP ====
+         (a) "Every plan includes" on step 2, every width: Instrument Serif 30px
+         (under the 41px heading), normal capitals, ink. Undo: delete line (a).
+         (b) The help line at the bottom of steps 1 to 5: grey 15px, links navy
+         bold. On the blue and green grounds (steps 3 to 5) it turns white with
+         white underlined links, like the invite line. The # id beats Webflow's
+         All Links tag style. Undo: delete the (b) lines, the help element in
+         buildShell(), the one line in render() and the five help strings. */
+      '.ks-wz[data-step="2"] .ks-wz-includes-h{font-family:"Instrument Serif",Georgia,serif;font-size:30px;font-weight:400;color:#1E1A19;text-transform:none;letter-spacing:0;line-height:1.15;margin-bottom:14px;}',
+      '.ks-wz-help{margin:22px 0 0;text-align:center;font-size:15px;line-height:1.5;color:#75736E;}',
+      '#' + MOUNT_ID + ' .ks-wz-help-link{color:#1C4A91;font-weight:700;text-decoration:none;}',
+      '[data-ground] .ks-wz-help{color:#FFFFFF;}',
+      '#' + MOUNT_ID + ' [data-ground] .ks-wz-help-link{color:#FFFFFF;text-decoration:underline;}'
     ].join('');
     document.head.appendChild(s);
   }
