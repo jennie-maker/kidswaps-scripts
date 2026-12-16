@@ -1528,6 +1528,11 @@
        'RESTORE' IT TO THE TOP. Its divider moved with it - .ks-wz-includes
        now carries a border-TOP, so the line sits between the cards and the
        list instead of hanging under nothing. */
+    /* Dec 15, HERS: The Basics is picked when step 2 opens with nothing chosen,
+       on every path (it is first in each PLAN_ORDER list). "Most will begin with
+       the basics, and i dont want to confuse them." A saved or tapped pick wins.
+       Undo: delete this line. */
+    if (!S.plan && PLAN_ORDER[S.path] && PLANS[PLAN_ORDER[S.path][0]]) S.plan = PLAN_ORDER[S.path][0];
     var list = el('div', 'ks-wz-plans' + (S.plan ? ' has-pick' : ''));
     PLAN_ORDER[S.path].forEach(function (slug) {
       list.appendChild(planCard(PLANS[slug]));
