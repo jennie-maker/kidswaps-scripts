@@ -1146,6 +1146,7 @@
     if (help) help.style.display = (S.step >= 1 && S.step <= 5) ? '' : 'none';   /* Dec 8 */
     /* S465: the invite line sits first on every step from 2 on. */
     if (S.invite && S.step >= 2) inviteLine();
+    else if (S.codeInvite && S.step >= 2) codeInviteLine();   /* Dec 15 */
     else if (!S.codeInvite && S.inviteEmail && S.step >= 2) inviteBoxLine();   /* Dec 4 */
     if (S.step === 1) return step1();
     if (S.step === 2) return step2();
@@ -1164,6 +1165,22 @@
     var t = el('div', 'ks-wz-invite-t');
     t.appendChild(el('strong', null, COPY.inv.lineA(S.invite.first)));
     t.appendChild(document.createTextNode(' ' + COPY.inv.lineB));
+    box.appendChild(t);
+    body.appendChild(box);
+  }
+
+  /* Dec 15, HERS ("they should match"): a code signup with an invite link shows
+     the invite on every step after 1, like the box path: her approved
+     "You're joining with [name]'s invite." and the timing line for her path.
+     Undo: delete this function, its line in render() and its step 5 row. */
+  function codeInviteLine() {
+    var box = el('div', 'ks-wz-invite');
+    var coin = el('span', 'ks-wz-invite-coin', '+');
+    coin.setAttribute('aria-hidden', 'true');
+    box.appendChild(coin);
+    var t = el('div', 'ks-wz-invite-t');
+    t.appendChild(el('strong', null, COPY.inv.lineA(S.codeInvite.first)));
+    t.appendChild(document.createTextNode(' ' + (S.path === 'shop' ? COPY.inv.boxShop : COPY.inv.boxSend)));
     box.appendChild(t);
     body.appendChild(box);
   }
@@ -2070,6 +2087,7 @@
        right side is never empty. The value side wraps (a long email or address breaks
        onto a second line instead of overflowing on a phone). */
     if (!S.invite && !S.codeInvite && S.inviteEmail) sum.appendChild(infoRow(COPY.inv.boxRow, S.inviteEmail));   /* Dec 4 */
+    if (S.codeInvite) sum.appendChild(infoRow(COPY.inv.boxRow, S.codeInvite.first));   /* Dec 15 */
     sum.appendChild(infoRow(COPY.s5.rowName, S.first + ' ' + S.last));
     /* S202: THE EMAIL ROW CARRIES AN EDIT - HER RULING, #SIGNUP-EMAIL-DEADEND.
        ⚠⚠ THIS SCREEN IS THE LAST FREE MOMENT. The account is created HERE, on
