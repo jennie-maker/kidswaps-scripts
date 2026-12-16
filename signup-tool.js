@@ -355,6 +355,26 @@
       }
     },
 
+    /* ---- step 1 WITH AN ENVELOPE CODE ---- Dec 16, HERS (mockup approved,
+       canvas "Signup step 1 with an envelope code", Option A): she already holds
+       the bag, so one card shows, picked, and a slim outlined button under it
+       swaps to the other path. "I'd rather send my items first" is Claude's. */
+    s1code: {
+      head: 'You\u2019ve got your first swap bag',
+      sub:  'Fill it with your kids\u2019 outgrown items and send it back. Every item we accept earns a credit.',
+      cardA: {
+        title: 'Fill my bag and send it back',
+        note:  'no charge today',
+        sub:   'Use the bag from my envelope. I\u2019ll send in my kids\u2019 outgrown items.'
+      },
+      cardB: {
+        title: 'I want to shop first',
+        sub:   'Start shopping now, and send back the bag from my envelope whenever it\u2019s full'
+      },
+      toShop: 'I\u2019d rather shop first',
+      toSend: 'I\u2019d rather send my items first'
+    },
+
     /* ---- step 2 ---- APPROVED */
     s2: {
       head:    'Pick your plan',
@@ -565,7 +585,7 @@
       /* Board 9: step 1, only when no invite link was used. Optional.
          S469 HERS, approved word for word: heading, lead, and the two timing
          lines (each opens with its green label). */
-      boxLabel: 'Personal invitation',
+      boxLabel: 'I have a personal invitation',   /* Dec 16 HERS (was 'Personal invitation') */
       boxLead:  'Enter the email of the person who invited you, and you\u2019ll both get 3 credits.',
       boxShopL: 'Shopping first?',
       boxShop:  'Your 3 credits will be added to your bank right away.',
@@ -1357,13 +1377,21 @@
   function step1() {
     closeCodeAsk = null; closeInviteBox = null;
     formSlot.style.display = 'none';
-    head(COPY.s1.head, COPY.s1.sub);
+    /* Dec 16, HERS: with a good envelope code, ONE card shows, already picked
+       (send first unless she chose shop first), and a slim outlined button
+       under it swaps paths. Without a code nothing here changes. */
+    var oneCard = !!S.code;
+    if (oneCard && !S.path) S.path = 'send';
+    var C1 = oneCard ? COPY.s1code : COPY.s1;
+    head(C1.head, C1.sub);
 
     /* Envelope code, mockup v2: a quiet cream line above the cards. */
     if (S.code) codeAttached();
 
     var wrap = el('div', 'ks-wz-forks' + (S.path ? ' has-pick' : ''));
-    [['send', COPY.s1.cardA], ['shop', COPY.s1.cardB]].forEach(function (pair) {
+    [['send', C1.cardA], ['shop', C1.cardB]].filter(function (pair) {
+      return !oneCard || pair[0] === S.path;
+    }).forEach(function (pair) {
       var pathKey = pair[0], c = pair[1];
       var b = el('button', 'ks-wz-fork ks-wz-fork--' + pathKey +
                 (S.path === pathKey ? ' is-on' : ''));
@@ -1397,6 +1425,23 @@
       wrap.appendChild(b);
     });
     body.appendChild(wrap);
+
+    /* Dec 16, HERS: the other path, as a slim button outlined in its own colour. */
+    if (oneCard) {
+      var other = S.path === 'send' ? 'shop' : 'send';
+      var sw = el('button', 'ks-wz-swap ks-wz-swap--' + other);
+      sw.type = 'button';
+      sw.appendChild(el('span', null, other === 'shop' ? C1.toShop : C1.toSend));
+      var arr = el('span', 'ks-wz-swap-arrow', '\u2192');
+      arr.setAttribute('aria-hidden', 'true');
+      sw.appendChild(arr);
+      sw.addEventListener('click', function () {
+        S.path = other; S.plan = null; S.dirty = true;
+        track('path_pick', { picked: other, via: 'swap' });
+        render();
+      });
+      body.appendChild(sw);
+    }
 
     /* Envelope code, mockup v2: no code = a small navy link under the cards. */
     if (!S.code) codeAsk();
@@ -3392,7 +3437,22 @@
           'margin:-10px -20px 18px;padding:10px 20px;}',
         '[data-ground="blue"] .ks-wz-top{background:#28498D;}',
         '[data-ground="green"] .ks-wz-top{background:#256F43;}',
-      '}'
+      '}',
+      /* Dec 16, HERS (envelope code step 1, Option A):
+         (1) the other path is a slim button outlined in its own colour, with an arrow;
+         (2) the invitation link sits a little further down, on its own;
+         (3) no underlines on step 1's links (Change, log in): bold navy only;
+         (4) the cream code box runs edge to edge across the card, square corners.
+         Undo: delete these lines (and the s1code / oneCard pieces in step1()). */
+      '.ks-wz-swap{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;',
+        'margin-top:12px;background:#FFFFFF;border:2px solid #28498D;border-radius:14px;padding:13px 18px;',
+        'font-family:inherit;font-size:16px;font-weight:700;color:#28498D;text-align:left;cursor:pointer;}',
+      '.ks-wz-swap--send{border-color:#E54F25;color:#E54F25;}',
+      '.ks-wz-swap-arrow{flex:0 0 auto;}',
+      '.ks-wz-swap + .ks-wz-ibox:not(.ks-wz-ibox--joined),.ks-wz-swap + .ks-wz-ibox--joined{margin-top:24px;}',
+      '.ks-wz-code-change,.ks-wz-codeask-a{text-decoration:none;}',
+      '.ks-wz-code{margin:0 -28px 16px;border-radius:0;padding:14px 28px;}',
+      '@media (max-width:600px){.ks-wz-code{margin:0 -20px 16px;padding:14px 20px;}}'
     ].join('');
     document.head.appendChild(s);
   }
