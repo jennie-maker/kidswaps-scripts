@@ -35,18 +35,22 @@
    fills in the member whose bag is out with that label and shows "Envelope code TST-N29" on a code bag.
    A label from a sign-up code nobody has used yet says so, and Start sorting stays off: the bag is set
    aside until she signs up or enters the code on her dashboard, then scanned again. No match, or any
-   lookup failure, leaves the old way: pick the member by name. */
+   lookup failure, leaves the old way: pick the member by name.
+   v16 (Dec 23): FINISH GOES THROUGH THE DOORMAN. The page no longer holds S27's web address; it asks
+   grading-db's close-bag, which checks the bag and calls Make with a key kept in Supabase. The same four
+   fields are sent. If the bag turns out to be closed already (a dropped connection after Make had it),
+   Finish shows it as finished instead of an error. Also: a member's row fits a phone (name above email,
+   the Tap to pick pill never cut off), and unpicking a member shows her row again. */
 (function () {
   "use strict";
 
-  var BUILD = "sort-tool S491 v15";
+  var BUILD = "sort-tool Dec 23 v16";
   var ROOT_ID = "ks-sort-app";
   var BASE = "https://ajsobivqxexcniwifxzz.supabase.co/functions/v1";
-  var DOOR = BASE + "/grading-db";   // S440: also lets through POST /rpc/get_bag_email_parts, and no other function
+  var DOOR = BASE + "/grading-db";   // also closes a bag (POST /close-bag) and lets three read-only database functions through
   var FN_UPLOAD = BASE + "/inventory-upload";
   var REST = "https://ajsobivqxexcniwifxzz.supabase.co/rest/v1";
   var ANON = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFqc29iaXZxeGV4Y25pd2lmeHp6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzYzNzI4MjIsImV4cCI6MjA5MTk0ODgyMn0.IFtzADITLHrEhnc8oHfjzyulcxWySp0o3s6v8XTZ5VM";   // public anon key, the same one listing-tool.js uses
-  var S27_URL = "https://hook.us2.make.com/72890oaid7b726tcy2sxdcyu5y2u6iog";
   var LISTING_URL = "/admin/listing";
 
   var TIERS = ["essentials", "elevated", "special"];
@@ -140,7 +144,7 @@
         try { data = txt ? JSON.parse(txt) : null; } catch (e) { data = txt; }
         if (!r.ok) {
           var m = data && (data.message || data.error) ? (data.message || data.error) : ("status " + r.status);
-          var err = new Error(m); err.status = r.status; throw err;
+          var err = new Error(m); err.status = r.status; err.code = (data && data.error) || ""; throw err;
         }
         return data;
       });
@@ -761,18 +765,13 @@
     }
     fix.then(function () {
       var note = S.close.note.trim();
-      return fetch(S27_URL, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          batch_id: b.id,
-          personal_note_from_operator: note.length ? note : "-",
-          operator_executed_at: new Date().toISOString(),
-          scenario_event_id: (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : String(Date.now())
-        })
-      });
-    }).then(function (r) {
-      if (!r.ok) throw new Error("Make answered " + r.status + ". The bag isn't finished and nothing was sent");
+      return door("POST", "/close-bag", {
+        batch_id: b.id,
+        personal_note_from_operator: note.length ? note : "-",
+        operator_executed_at: new Date().toISOString(),
+        scenario_event_id: (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : String(Date.now())
+      }).catch(function (e) { if (e && e.code === "already_closed") return null; throw e; });
+    }).then(function () {
       S.closedSummary = { name: firstOf(S.member), credits: creditSummary() };
       S.toast = "Sent. Waiting for the bag to close…"; render();
       return waitForClose(b.id, 20);
@@ -856,7 +855,7 @@
     }
     if (!st.members.length) return st.memberQ.trim().length >= 2 ? '<p class="ss-hint">No active or paused member matches that.</p>' : "";
     return '<div class="ss-list">' + st.members.map(function (m, i) {
-      return '<button type="button" class="ss-row" data-act="member" data-val="' + i + '">' + esc(nameOf(m)) + " <small>" + esc(m.email) + "</small></button>";
+      return '<button type="button" class="ss-row" data-act="member" data-val="' + i + '">' + '<span class="ss-who"><span>' + esc(nameOf(m)) + "</span><small>" + esc(m.email) + "</small></span></button>";
     }).join("") + "</div>";
   }
   function viewBrandBlock() {
@@ -1303,7 +1302,7 @@
         render();
         setTimeout(function () { var c = document.getElementById("ss-cc"); if (c && !c.value) { try { c.focus(); } catch (er) {} } }, 0);   // S433
         return;
-      case "member-clear": S.start.member = null; break;
+      case "member-clear": S.start.members = S.start.member ? [S.start.member] : []; S.start.member = null; break;
       case "start": startBag(); return;
       case "resume":
         newItem((S.records.length && S.records[S.records.length - 1].item_type) || "clothing");
@@ -1436,6 +1435,9 @@
       ".ss-list .ss-row:not(.sel){background:#2e2a28}",
       ".ss-list .ss-row:not(.sel):not(.add)::after{content:'Tap to pick';flex:none;font-size:11.5px;font-weight:700;color:#161514;background:#f4efe9;border-radius:99px;padding:4px 9px;margin-left:4px}",
       ".ss-list .ss-row:not(.sel) small{margin-left:auto}",
+      ".ss-who{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;padding:9px 0}",
+      ".ss-list .ss-row:not(.sel) .ss-who small{margin-left:0;text-align:left}",
+      ".ss-who span,.ss-who small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}",
       ".ss-inp.ss-need{border-color:#e8835f;box-shadow:0 0 0 3px rgba(232,131,95,.25)}",
       ".ss-itemhead{margin:6px 0 -4px;font-family:'Instrument Serif',Georgia,serif;font-size:40px;line-height:1.05;color:#f4efe9}",
       ".ss-itemhead small{font-size:22px;color:#bdb5ab}",
